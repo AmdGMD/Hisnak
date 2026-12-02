@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>حصنك</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&family=El+Messiri:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Vazirmatn:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F6F5F4; --surface:#FFFFFF; --surface2:#ECEAE8; --ink:#1A1717; --muted:#625C5A; --line:#DEDAD7;
+  --accent:#C8102E; --accent-ink:#FFFFFF; --accent-soft:#FCE4E7; --panel:#C8102E; --panel-deep:#8E0B20; --panel-ink:#FFFFFF;
+  --rose:#7A0C1C; --rose-soft:#F1E8E6;
+  --good:#136F42; --good-soft:#DAF1E4; --warn:#85600A; --warn-soft:#FAEEC9; --bad:#C2410C; --bad-soft:#FDE8DC;
+  --f:'IBM Plex Sans','Vazirmatn','Segoe UI',Tahoma,system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --hh:3.5rem;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121011; --surface:#1C1819; --surface2:#272223; --ink:#F3EFEE; --muted:#ABA3A1; --line:#383132;
+  --accent:#F03A47; --accent-ink:#140707; --accent-soft:#3A1416; --panel:#A80F28; --panel-deep:#4A0812; --panel-ink:#FFFFFF;
+  --rose:#E5484D; --rose-soft:#2B1517;
+  --good:#52CF93; --good-soft:#12301F; --warn:#EBBB4A; --warn-soft:#352A0C; --bad:#FF8A70; --bad-soft:#3D1A14;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121011; --surface:#1C1819; --surface2:#272223; --ink:#F3EFEE; --muted:#ABA3A1; --line:#383132;
+  --accent:#F03A47; --accent-ink:#140707; --accent-soft:#3A1416; --panel:#A80F28; --panel-deep:#4A0812; --panel-ink:#FFFFFF;
+  --rose:#E5484D; --rose-soft:#2B1517;
+  --good:#52CF93; --good-soft:#12301F; --warn:#EBBB4A; --warn-soft:#352A0C; --bad:#FF8A70; --bad-soft:#3D1A14;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--f);margin:0;padding:0;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px));min-height:100vh}
+h1,h2,h3{font-weight:600;line-height:1.3;text-wrap:balance;margin:0;letter-spacing:-.01em}
+/* titles: IBM Plex Sans Condensed for English, El Messiri for Arabic */
+h1,h2,h3,.brand,.level{font-family:'IBM Plex Sans Condensed','El Messiri',var(--f)}
+h1 .ar,h2 .ar,h3 .ar,.level .ar,.brand-ar{font-family:'El Messiri','Vazirmatn',sans-serif;line-height:1.6;letter-spacing:0;word-spacing:.05em}
+p{margin:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:var(--mono)}
+
+/* bilingual: Arabic sits under the English block */
+.ar,[lang=ar]{font-family:'Vazirmatn','IBM Plex Sans',Tahoma,sans-serif}
+.ar{display:block;color:var(--muted);direction:rtl;text-align:right;font-size:.94em;line-height:1.75;margin-top:.1rem}
+.ar.s{display:inline-block;margin:0 0 0 .55em;padding-left:.55em;border-left:1px solid var(--line);font-size:.86em;line-height:1.4}
+.btn .ar,.tabs .ar,.chip .ar{color:inherit;opacity:.8}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;height:var(--hh);background:var(--bg);border-top:3px solid var(--accent);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.6rem;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:1.15rem;margin-inline-end:auto}
+.brand-ar{font-weight:600;color:var(--rose);padding-left:.5rem;margin-left:.1rem;border-left:1px solid var(--line)}
+.side-panel .brand-ar{color:inherit;opacity:.85;border-color:currentColor}
+.pillbtn{height:2.25rem;padding-inline:.85rem;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:.8125rem;font-weight:500;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+.pillbtn svg{width:17px;height:17px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh));height:calc(100vh - var(--hh));overflow-y:auto;padding:1.25rem 1rem 2rem max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);display:grid;gap:1.5rem;align-content:start}
+.side{grid-template-columns:minmax(0,1fr)}
+.grp{min-width:0}
+.grp h4{margin:0 0 .4rem .5rem;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.grp h4 .ar{text-transform:none;letter-spacing:0;font-weight:400}
+.grp ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.nav{width:100%;display:grid;grid-template-columns:1.6rem 1fr;gap:.65rem;align-items:start;text-align:start;background:none;border:0;border-radius:10px;padding:.5rem .55rem;color:var(--ink)}
+.nav:hover{background:var(--surface2)}
+.nav i{font-style:normal;width:1.6rem;height:1.6rem;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:500 .75rem/1 var(--mono);margin-top:.1rem;color:var(--muted)}
+.nav .lab{font-size:.875rem;font-weight:500;line-height:1.35}
+.nav .lab .ar{font-size:.9em;font-weight:400;line-height:1.5}
+.nav[aria-current]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.nav[aria-current] i{border-color:var(--accent);color:var(--accent)}
+.nav.done i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+@media (max-width:899px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{top:calc(env(safe-area-inset-top,0px) + var(--hh));height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);background:var(--bg);z-index:20;padding:.6rem max(16px,env(safe-area-inset-right,0px)) .6rem max(16px,env(safe-area-inset-left,0px));gap:.5rem}
+  .grp h4{display:none}
+  .grp ul{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:thin}
+  .nav{width:auto;flex:none;grid-template-columns:auto auto;align-items:center;padding:.3rem .65rem;border-radius:99px}
+  .nav[aria-current]{box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .nav i{width:1.4rem;height:1.4rem;margin:0}
+  .nav .ar{display:none}
+  .nav .lab{white-space:nowrap}
+}
+
+/* content */
+main{min-width:0;padding:2.25rem max(20px,env(safe-area-inset-right,0px)) 3rem max(20px,env(safe-area-inset-left,0px))}
+.col{max-width:780px;margin-inline:auto}
+.chapter,.panel{animation:rise .3s ease both}
+@keyframes rise{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.chapter,.panel{animation:none}*{transition:none!important}}
+.eyebrow{font-size:.8125rem;font-weight:500;color:var(--accent);margin-bottom:.6rem}
+.eyebrow .ar{color:var(--accent);opacity:.85}
+.chapter h2,.panel h2{font-size:clamp(1.6rem,4vw,2.25rem)}
+.chapter h2 .ar,.panel h2 .ar{font-size:.66em;font-weight:500;margin-top:.35rem}
+.why{margin-top:1rem;max-width:62ch;font-size:1.0625rem}
+.goal{margin-top:1.1rem;display:inline-flex;align-items:flex-start;gap:.6rem;font-size:.875rem;padding:.45rem .9rem;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.goal .dot{width:.7rem;height:.7rem;border-radius:50%;border:2px solid var(--rose);flex:none;margin-top:.45rem}
+.goal.ok{border-color:var(--good);color:var(--good)}
+.goal.ok .dot{background:var(--good);border-color:var(--good)}
+.goal .ar{color:inherit;opacity:.8}
+.tool{margin-top:1.75rem;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:16px;padding:clamp(1rem,3vw,1.75rem)}
+.tool h3{font-size:1.15rem;margin-bottom:1rem}
+.tool h3 .ar{font-weight:500;font-size:.85em}
+.lead{max-width:64ch}
+.after{margin-top:2rem;display:grid;gap:.9rem;max-width:68ch}
+.after h3{font-size:1.1rem}
+.after ul{margin:0;padding-inline-start:1.25rem;display:grid;gap:.7rem}
+.note{padding:.8rem 1rem;border-radius:12px;background:var(--rose-soft);border-left:3px solid var(--rose);font-size:.9375rem}
+.note b{color:var(--rose)}
+.desc{margin-top:.6rem;max-width:62ch;color:var(--muted)}
+
+/* controls */
+.btn{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:.55rem 1.1rem;font-weight:500;font-size:.9375rem;text-align:start;transition:background .15s}
+.btn:hover{background:var(--line)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem}
+.tabs{display:inline-flex;flex-wrap:wrap;background:var(--surface2);border-radius:10px;padding:3px;margin-bottom:1rem}
+.tabs button{border:0;background:none;padding:.4rem 1rem;border-radius:8px;font-weight:500;font-size:.9rem;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.field{display:grid;gap:.4rem;margin-bottom:1rem}
+.field label,.lbl{font-size:.875rem;font-weight:500;color:var(--muted);display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.field output{color:var(--ink);font-family:var(--mono)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=text],input[type=password],input[type=email],select{width:100%;padding:.7rem .85rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input.ltr{font-family:var(--mono)}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin-bottom:1rem}
+.opts label{display:flex;align-items:center;gap:.45rem;font-size:.9375rem;cursor:pointer}
+input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--accent);flex:none}
+.out{background:var(--bg);border:1px dashed var(--accent);border-radius:12px;padding:1rem;font-size:1.2rem;line-height:1.5;word-break:break-all;min-height:4.2rem;display:flex;align-items:center;margin-bottom:.9rem;user-select:all}
+.meter{height:.55rem;border-radius:99px;background:var(--surface2);overflow:hidden}
+.meter span{display:block;height:100%;width:0;border-radius:99px;background:var(--bad);transition:width .3s,background .3s}
+.meter span.warn{background:var(--warn)}.meter span.good{background:var(--good)}
+.meta{display:flex;justify-content:space-between;gap:1rem;font-size:.875rem;margin-top:.45rem;color:var(--muted);align-items:flex-start}
+.pill{display:inline-block;padding:.1rem .65rem;border-radius:99px;font-size:.8125rem;font-weight:600;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill .ar{color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:.25rem .8rem;font-size:.8125rem}
+.chip:hover{border-color:var(--accent)}
+.checks{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.55rem;font-size:.9375rem}
+.checks li{display:flex;gap:.6rem;align-items:flex-start}
+.checks li>span{min-width:0}
+.checks li b{flex:none;width:1.25rem;height:1.25rem;border-radius:50%;display:grid;place-items:center;font-size:.7rem;margin-top:.35rem;color:var(--bg)}
+.checks li.ok b{background:var(--good)}.checks li.no b{background:var(--bad)}.checks li.mid b{background:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{text-align:start;padding:.6rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8125rem;color:var(--muted);font-weight:500}
+.scroll{overflow-x:auto}
+
+/* reuse simulator */
+.acc{display:grid;gap:.5rem}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:.75rem;align-items:center;padding:.65rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.row small{display:block;color:var(--muted);font-size:.8125rem;line-height:1.45}
+.row small .ar{font-size:1em}
+.row.fallen{border-color:var(--bad);background:var(--bad-soft)}
+.row.safe{border-color:var(--good)}
+.row .st{min-width:6rem;text-align:center}
+.sw{appearance:none;width:2.6rem;height:1.5rem;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--surface);transition:inset-inline-start .2s}
+.sw:checked{background:var(--bad)}
+.sw:checked::after{inset-inline-start:calc(100% - 1.1rem - 3px)}
+.hdr{display:grid;grid-template-columns:1fr auto auto;gap:.75rem;padding:0 .85rem .4rem;font-size:.75rem;color:var(--muted)}
+
+/* two-factor demo */
+.devices{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:620px){.devices{grid-template-columns:1fr}}
+.dev{border:1px solid var(--line);border-radius:14px;padding:1rem;background:var(--bg);text-align:center;min-width:0}
+.dev .t{font-size:.8125rem;color:var(--muted);margin-bottom:.4rem}
+.dev .ar{text-align:center}
+.code{font:500 2.1rem/1.2 var(--mono);letter-spacing:.14em;direction:ltr;color:var(--accent)}
+.ring{width:44px;height:44px;margin:.3rem auto 0;display:block}
+.secret{font:500 .92rem/1.5 var(--mono);direction:ltr;word-break:break-all;color:var(--rose)}
+.inline{display:flex;gap:.6rem;flex-wrap:wrap}
+.inline input{flex:1;min-width:8rem}
+
+/* link + quiz */
+.verdict{margin-top:1rem;padding:1rem;border-radius:14px;border:1px solid var(--line)}
+.verdict.good{background:var(--good-soft);border-color:var(--good)}.verdict.warn{background:var(--warn-soft);border-color:var(--warn)}.verdict.bad{background:var(--bad-soft);border-color:var(--bad)}
+.hostline{font:500 1rem/1.6 var(--mono);direction:ltr;word-break:break-all;margin:.5rem 0}
+.hostline mark{background:var(--accent-soft);color:var(--accent);padding:0 .25rem;border-radius:4px;font-weight:600}
+.q{border:1px solid var(--line);border-radius:14px;padding:1rem;background:var(--bg);display:grid;gap:.75rem}
+.q+.q{margin-top:.9rem}
+.q blockquote{margin:0;padding:.75rem 1rem;background:var(--surface);border-radius:10px;border:1px solid var(--line);font-size:.9375rem}
+.q .from{font-size:.8125rem;color:var(--muted);margin-bottom:.3rem}
+.q .res{font-size:.9375rem;padding:.65rem .85rem;border-radius:10px}
+.q .res.good{background:var(--good-soft)}.q .res.bad{background:var(--bad-soft)}
+
+/* checklists */
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.cl li{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:.75rem .95rem}
+.cl li.on{border-color:var(--good);background:var(--good-soft)}
+.cl label{display:flex;gap:.75rem;align-items:flex-start;cursor:pointer;font-weight:500}
+.cl label>span{min-width:0}
+.cl label .ar{font-weight:400}
+.cl details{margin-top:.45rem;margin-inline-start:1.9rem;color:var(--muted);font-size:.9rem}
+.cl summary{cursor:pointer;color:var(--accent);font-size:.8125rem;font-weight:500}
+.prog{margin-top:1rem}
+
+/* welcome */
+.hero h1{font-size:clamp(2rem,6vw,3.25rem);line-height:1.15;max-width:18ch;font-weight:700}
+.hero h1 .ar{font-size:.42em;font-weight:500;margin-top:.7rem;max-width:34ch;line-height:1.6}
+.hero p.big{margin-top:1.25rem;font-size:1.0625rem;max-width:58ch}
+.hero .btns{margin-top:1.5rem}
+.hero .btn{padding:.75rem 1.5rem;font-size:1rem}
+.steps{list-style:none;padding:0;margin:2.25rem 0 0;display:grid;gap:.6rem}
+.steps button{width:100%;display:grid;grid-template-columns:2rem 1fr;gap:1rem;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem}
+.steps button:hover{border-color:var(--accent)}
+.steps .n{width:2rem;height:2rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:500 .85rem/1 var(--mono)}
+.steps b{display:block;font-weight:600}
+.steps .d{display:block;color:var(--muted);font-size:.9rem}
+.privacy{margin-top:1.5rem;font-size:.875rem;color:var(--muted);display:flex;gap:.6rem;align-items:flex-start;max-width:60ch}
+.privacy svg{flex:none;margin-top:.25rem}
+
+/* summary */
+.final{display:grid;grid-template-columns:150px 1fr;gap:1.75rem;align-items:center}
+@media (max-width:620px){.final{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.gauge{width:150px;height:150px}
+.level{font-size:1.5rem;font-weight:600;line-height:1.3}
+.level .ar{font-size:.8em;font-weight:500}
+.brk{list-style:none;margin:1.25rem 0 0;padding:0;display:grid;gap:.1rem}
+.brk li{display:grid;grid-template-columns:1fr auto auto;gap:.75rem;align-items:center;font-size:.9375rem;padding:.5rem 0;border-bottom:1px solid var(--line);text-align:start}
+.brk button{background:none;border:0;color:var(--accent);font-size:.8125rem;text-decoration:underline;padding:0}
+.brk .pts{font-family:var(--mono);color:var(--muted);font-size:.875rem}
+.tool.emerg{border-top:1px solid var(--line)}
+.emerg ol{margin:0;padding-inline-start:1.4rem;display:grid;gap:.7rem}
+.pager{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.pager .btn small{display:block;font-size:.75rem;color:var(--muted);font-weight:400}
+.pager .btn.primary small{color:inherit;opacity:.85}
+.foot{margin-top:2.5rem;font-size:.8125rem;color:var(--muted)}
+
+/* gate + reveal (full screen) */
+.gate{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:820px){.gate{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:start}#gate>.side-panel{padding:1.1rem max(20px,env(safe-area-inset-right,0px)) 1.75rem max(20px,env(safe-area-inset-left,0px))}#gate>.side-panel>:not(.brand){display:none}#gate>.side-panel::after{inset:auto 0 0 0;width:auto;height:10px;background:repeating-linear-gradient(90deg,transparent 0 26px,var(--bg) 26px 42px)}#gate>.form-panel{place-items:start center;padding-top:2rem}#gate form>.brand{display:none}}
+.gate .side-panel{position:relative;background:linear-gradient(155deg,var(--panel),var(--panel-deep));color:var(--panel-ink);padding:3rem clamp(2rem,6vw,5rem) 3rem clamp(1.5rem,5vw,4.5rem);display:flex;flex-direction:column;justify-content:center;gap:1.5rem}
+.gate .side-panel::after{content:"";position:absolute;inset:0 0 0 auto;width:18px;background:repeating-linear-gradient(180deg,transparent 0 40px,var(--bg) 40px 68px);pointer-events:none}
+.gate .side-panel .ar{color:inherit;opacity:.85}
+.gate .side-panel h2{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;line-height:1.2}
+.gate .side-panel ul{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+.gate .side-panel li{position:relative;padding-inline-start:2.5rem}
+.gate .side-panel li::before{content:"✓";font-weight:700;font-size:.875rem;position:absolute;inset-inline-start:0;top:.1rem;width:1.65rem;height:1.65rem;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.16)}
+.gate .form-panel{display:grid;place-items:center;padding:2rem max(20px,env(safe-area-inset-right,0px)) 2rem max(20px,env(safe-area-inset-left,0px))}
+.gate form{width:100%;max-width:400px;display:grid;gap:1rem}
+.gate form h1{font-size:1.75rem}
+.gate form h1 .ar{font-size:.7em;font-weight:500}
+.err{color:var(--bad);font-size:.8125rem}
+.err:empty{display:none}
+.err .ar{color:var(--bad);font-size:1em}
+input.bad{border-color:var(--bad)}
+.gate .fine{font-size:.8125rem;color:var(--muted)}
+.rv{min-height:100vh;padding:2.5rem max(20px,env(safe-area-inset-right,0px)) 3rem max(20px,env(safe-area-inset-left,0px))}
+.alert,.relief{border-radius:18px;padding:1.4rem 1.5rem;display:grid;gap:.6rem}
+.alert{background:var(--bad-soft);border:1px solid var(--bad);border-left-width:6px}
+.alert h1{color:var(--bad);font-size:clamp(1.4rem,3.4vw,2rem)}
+.alert h1 .ar{color:var(--bad);font-size:.7em;font-weight:500}
+.relief{background:var(--good-soft);border:1px solid var(--good);border-left-width:6px;margin-top:1rem;animation:rise .5s .25s ease both}
+.relief h2{color:var(--good);font-size:clamp(1.25rem,3vw,1.6rem)}
+.relief .ar{color:var(--good);opacity:.9}
+.lessons{margin:1rem 0 0;padding:0;list-style:none;display:grid;gap:.75rem;counter-reset:l}
+.lessons li{display:grid;grid-template-columns:2rem 1fr;gap:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+.lessons li::before{counter-increment:l;content:counter(l);width:2rem;height:2rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:500 .85rem/1 var(--mono)}
+.lessons b{display:block;font-weight:600}
+.lessons span.t{display:block;color:var(--muted);font-size:.9375rem}
+</style>
+</head>
+<body>
+
+<!-- ============ SIGN-IN GATE ============ -->
+<section id="gate" class="gate" hidden>
+  <div class="side-panel">
+    <div class="brand" style="color:inherit">Hisnak<span class="brand-ar" lang="ar">حصنك</span></div>
+    <h2 data-ar="الفاحص الأمني المجاني">Your free security check-up</h2>
+    <ul>
+      <li data-ar="أنشئ كلمات مرور قوية واختبرها">Generate and test strong passwords</li>
+      <li data-ar="تدرّب على اكتشاف التصيّد والاحتيال">Practice spotting phishing and scams</li>
+      <li data-ar="تابع تقدّمك خطوة بخطوة">Track your progress step by step</li>
+    </ul>
+  </div>
+  <div class="form-panel">
+    <form id="gateForm" novalidate>
+      <div class="brand" style="margin-inline-end:0">Hisnak<span class="brand-ar" lang="ar">حصنك</span></div>
+      <h1 data-ar="تسجيل الدخول للمتابعة">Sign in to continue</h1>
+      <div class="field"><label for="gEmail"><span data-s data-ar="البريد الإلكتروني">Email address</span></label>
+        <input type="email" id="gEmail" name="gate-email" placeholder="name@example.com" autocomplete="off" inputmode="email" aria-describedby="eEmail"><div class="err" id="eEmail" aria-live="polite"></div></div>
+      <div class="field"><label for="gPass"><span data-s data-ar="كلمة المرور">Password</span></label>
+        <input type="password" id="gPass" name="gate-pass" autocomplete="new-password" aria-describedby="ePass"><div class="err" id="ePass" aria-live="polite"></div></div>
+      <button class="btn primary" type="submit" style="padding:.8rem 1rem;text-align:center" data-ar="تسجيل الدخول">Sign in</button>
+      <p class="fine" data-ar="تسجيل الدخول مطلوب لبدء الفحص.">Signing in is required to start the check-up.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ REVEAL ============ -->
+<section id="reveal" class="rv" hidden>
+  <div style="max-width:780px;margin-inline:auto">
+    <div class="alert" role="alert">
+      <h1 data-ar="لو كانا بريدك الحقيقي وكلمة مرورك الفعلية، فقد تسرّبا الآن.">If those were your real email and password, they have just been leaked.</h1>
+      <p data-ar="كتبتهما في صفحة لا تملك وسيلة للتحقق منها، لأنها طلبت منك تسجيل الدخول قبل أن تعرض عليك أي شيء. في هجوم حقيقي، كان كلاهما سيصبح الآن بيد المهاجم.">You typed them into a page you had no way to verify, because it asked you to sign in before showing you anything. In a real attack, the attacker would now hold both.</p>
+    </div>
+    <div class="relief">
+      <h2 data-ar="اطمئن، هذا مجرد تمرين توعوي.">Relax, this was only an awareness exercise.</h2>
+      <p data-ar="لم يُقرأ أي شيء مما كتبته، ولم يُحفظ أو يُرسل إلى أي جهة. اكتفينا بالتأكد داخل متصفحك من أن شكل البريد صحيح. وإذا كنت قد استخدمت بياناتك الحقيقية، فلا تحتاج إلى أي إجراء.">Nothing you typed was read, saved or sent anywhere. We only checked, inside your browser, that the email looked valid. If you used your real details, you don’t need to do anything.</p>
+    </div>
+    <h2 style="margin-top:2.25rem;font-size:1.4rem" data-ar="ما الذي كان ينبغي أن يوقفك؟">What should have made you stop?</h2>
+    <ol class="lessons" id="lessons"></ol>
+    <h2 style="margin-top:2.25rem;font-size:1.4rem" data-ar="ماذا تفعل بدلًا من ذلك؟">What to do instead</h2>
+    <ol class="lessons" id="instead"></ol>
+    <div class="btns" style="margin-top:2rem"><button class="btn primary" id="revGo" style="padding:.8rem 1.6rem" data-ar="انتقل إلى صفحة الترحيب">Continue to the welcome page</button></div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+<header class="top">
+  <div class="brand">Hisnak<span class="brand-ar" lang="ar">حصنك</span></div>
+  <button class="pillbtn" id="themeBtn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+</header>
+<div class="shell">
+<aside class="side" id="side" data-mode="journey">
+  <nav class="grp grp-journey" aria-label="Steps"><h4><span data-s data-ar="الخطوات">Steps</span></h4><ul id="navJourney"></ul></nav>
+</aside>
+
+<main><div class="col">
+<!-- 0 welcome -->
+<section class="chapter hero" data-ch="0" hidden>
+  <div class="eyebrow" data-ar="التوعية بالأمن السيبراني">Cybersecurity awareness</div>
+  <h1><span class="en">Secure your accounts in 7 steps.</span><span class="ar" lang="ar" dir="rtl">أمّن حساباتك في 7 خطوات.</span></h1>
+  <p class="big" data-ar="كل خطوة تضيف طبقة حماية وتبني على التي قبلها.">Each step adds a layer of protection and builds on the one before.</p>
+  <div class="btns"><button class="btn primary" data-go="1" data-ar="ابدأ الخطوة 1">Start step 1</button></div>
+  <ol class="steps" id="stepsList"></ol>
+  <div class="privacy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div data-ar="كل شيء يعمل داخل متصفحك. كلمات المرور التي تنشئها أو تختبرها لا تُرسل إلى أي جهة ولا تُحفظ.">Everything runs in your browser. Passwords you generate or test are never sent anywhere or saved.</div></div>
+</section>
+
+<!-- 1 -->
+<section class="chapter" data-ch="1" hidden>
+  <div class="eyebrow" data-ar="الخطوة 1 من 7">Step 1 of 7</div>
+  <h2 data-ar="أنشئ كلمة مرور قوية">Create a strong password</h2>
+  <p class="why" data-why></p><div class="goal" data-goal></div>
+  <div class="toolwrap" id="tw-gen">
+    <div class="tool">
+      <div class="tabs" role="tablist"><button role="tab" id="tabC" aria-selected="true" data-ar="أحرف">Characters</button><button role="tab" id="tabW" aria-selected="false" data-ar="عبارة مرور">Passphrase</button></div>
+      <div id="optC">
+        <div class="field"><label for="len"><span data-s data-ar="الطول">Length</span><output id="lenV">20</output></label><input type="range" id="len" min="12" max="40" value="20"></div>
+        <div class="opts">
+          <label><input type="checkbox" id="oLow" checked><span data-s data-ar="أحرف صغيرة">Lowercase</span></label>
+          <label><input type="checkbox" id="oUp" checked><span data-s data-ar="أحرف كبيرة">Uppercase</span></label>
+          <label><input type="checkbox" id="oNum" checked><span data-s data-ar="أرقام">Numbers</span></label>
+          <label><input type="checkbox" id="oSym" checked><span data-s data-ar="رموز">Symbols</span></label>
+          <label><input type="checkbox" id="oAmb"><span data-s data-ar="تجنّب الأحرف المتشابهة (O 0 l 1)">Avoid look-alikes (O 0 l 1)</span></label>
+        </div>
+      </div>
+      <div id="optW" hidden>
+        <div class="field"><label for="wc"><span data-s data-ar="عدد الكلمات">Words</span><output id="wcV">8</output></label><input type="range" id="wc" min="5" max="12" value="8"></div>
+        <div class="opts">
+          <label><span data-s data-ar="الفاصل">Separator</span> <select id="sep" style="width:auto"><option value="-" data-ar="شرطة">Hyphen -</option><option value=" " data-ar="مسافة">Space</option><option value="." data-ar="نقطة">Dot .</option><option value="_" data-ar="شرطة سفلية">Underscore _</option></select></label>
+          <label><input type="checkbox" id="wNum" checked><span data-s data-ar="أضف رقمًا في النهاية">Add a number at the end</span></label>
+        </div>
+      </div>
+      <div class="out ltr" id="pwOut" aria-live="polite"></div>
+      <div class="btns"><button class="btn primary" id="gen" data-ar="توليد">Generate</button><button class="btn" id="copyPw" data-ar="نسخ">Copy</button></div>
+      <div style="margin-top:1.25rem"><div class="meter"><span id="genBar"></span></div><div class="meta"><span id="genBits"></span><span id="genLvl"></span></div></div>
+    </div>
+    <div class="after">
+      <h3 data-ar="كيف تعمل؟">How it works</h3>
+      <ul>
+        <li data-ar="الطول أهم من التعقيد: كل حرف إضافي يضاعف عدد المحاولات التي يحتاجها المهاجم.">Length beats complexity: every extra character multiplies the guesses an attacker needs.</li>
+        <li data-ar="تأتي كلمة المرور من المولّد العشوائي الآمن في جهازك، لا من عادات أو أنماط يمكن للمهاجم توقعها.">The password comes from your device’s secure random generator, not from habits or patterns an attacker can predict.</li>
+        <li data-ar="استخدم الأحرف العشوائية للحسابات، فمدير كلمات المرور يتذكّرها عنك، واستخدم عبارة المرور لكلمة المرور الوحيدة التي عليك حفظها.">Use random characters for your accounts, since a password manager remembers them, and a passphrase for the one password you must memorize.</li>
+      </ul>
+      <p class="note" data-ar="للكلمة الرئيسية استخدم 8 كلمات على الأقل؛ فالكلمات أسهل في الكتابة على الهاتف."><b>Tip:</b> use at least 8 words for a master password. Words are easier to type on a phone.</p>
+    </div>
+  </div>
+  <div class="pager" data-pager></div>
+</section>
+
+<!-- 2 -->
+<section class="chapter" data-ch="2" hidden>
+  <div class="eyebrow" data-ar="الخطوة 2 من 7">Step 2 of 7</div>
+  <h2 data-ar="اختبر مدى قوتها">Test how strong it is</h2>
+  <p class="why" data-why></p><div class="goal" data-goal></div>
+  <div class="toolwrap" id="tw-check">
+    <div class="tool">
+      <div class="field"><label for="pwIn"><span data-s data-ar="كلمة المرور المراد اختبارها">Password to test</span></label>
+        <input type="password" class="ltr" id="pwIn" autocomplete="off" spellcheck="false" placeholder="Type or paste a password"></div>
+      <div class="opts"><label><input type="checkbox" id="showPw"><span data-s data-ar="إظهار">Show</span></label></div>
+      <div class="lbl"><span data-s data-ar="جرّب مثالًا:">Try an example:</span></div>
+      <div class="chips" id="samples"></div>
+      <div id="anRes" hidden style="margin-top:1.25rem">
+        <div class="meter"><span id="anBar"></span></div>
+        <div class="meta"><span id="anBits"></span><span id="anLvl"></span></div>
+        <ul class="checks" id="anChecks"></ul>
+        <div class="scroll" style="margin-top:1.25rem"><table><thead><tr><th data-ar="السيناريو">Scenario</th><th data-ar="الوقت اللازم لكسرها">Time to crack</th></tr></thead><tbody id="anCrack"></tbody></table></div>
+      </div>
+    </div>
+    <div class="after">
+      <h3 data-ar="كيف يُحسب التقدير؟">How the estimate works</h3>
+      <p class="lead" data-ar="يحسب الفاحص عدد التراكيب الممكنة بحسب الطول وأنواع الأحرف، ثم يخفض النتيجة إذا وجد كلمات شائعة أو تسلسلات أو سنوات أو تكرارًا، لأن المهاجمين يبدؤون بها. التقدير تقريبي وليس ضمانًا.">The checker counts the possible combinations from length and character types, then lowers the score for common words, sequences, years and repeats, which attackers try first. It is an estimate, not a guarantee.</p>
+      <p class="note" data-ar="قاعدة عامة: 60 بت تكفي لمعظم الحسابات. استهدف 80 بت أو أكثر للبريد الإلكتروني والحسابات البنكية."><b>Rule of thumb:</b> 60 bits is enough for most accounts. Aim for 80 or more for email and banking.</p>
+    </div>
+  </div>
+  <div class="pager" data-pager></div>
+</section>
+
+<!-- 3 -->
+<section class="chapter" data-ch="3" hidden>
+  <div class="eyebrow" data-ar="الخطوة 3 من 7">Step 3 of 7</div>
+  <h2 data-ar="لماذا لا يجب تكرار كلمة المرور">Why you should never reuse passwords</h2>
+  <p class="why" data-why></p><div class="goal" data-goal></div>
+  <div class="toolwrap" id="tw-reuse">
+    <div class="tool">
+      <h3 data-ar="أي من حساباتك تشترك في كلمة المرور نفسها؟">Which of your accounts share a password?</h3>
+      <div class="hdr"><span data-ar="الحساب">Account</span><span data-ar="مشتركة">Shared</span><span style="min-width:6rem;text-align:center" data-ar="الحالة">Status</span></div>
+      <div class="acc" id="acc"></div>
+      <div class="field" style="margin-top:1.25rem"><label for="breach"><span data-s data-ar="افترض أن هذا الموقع اختُرق وتسرّبت كلمة مروره:">Suppose this site is breached and its password leaks:</span></label><select id="breach"></select></div>
+      <div class="btns"><button class="btn primary" id="runBreach" data-ar="نفّذ المحاكاة">Simulate the breach</button><button class="btn" id="allUnique" data-ar="اجعلها كلها فريدة">Make all unique</button></div>
+      <p id="breachMsg" class="note" style="margin-top:1rem" hidden></p>
+    </div>
+    <div class="after">
+      <h3 data-ar="الحل: مدير كلمات المرور">The fix: a password manager</h3>
+      <ul>
+        <li data-ar="يحفظ في خزنة مشفّرة كلمة مرور مختلفة لكل حساب.">It stores a different generated password for every account in an encrypted vault.</li>
+        <li data-ar="تفتحه بكلمة مرور رئيسية واحدة: عبارة من 8 كلمات أو أكثر تحفظها عن ظهر قلب.">You unlock it with one master password: a passphrase of 8 or more words that you memorize.</li>
+        <li data-ar="من الخيارات المدير المدمج في هاتفك أو متصفحك، أو برامج مستقلة مثل Bitwarden وKeePassXC.">Options include the manager built into your phone or browser, or standalone ones such as Bitwarden and KeePassXC.</li>
+        <li data-ar="لا يملأ بياناتك إلا في الموقع الحقيقي، وهذا يحميك أيضًا من صفحات الدخول المزيفة.">It only autofills on the real site, which also helps against fake login pages.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pager" data-pager></div>
+</section>
+
+<!-- 4 -->
+<section class="chapter" data-ch="4" hidden>
+  <div class="eyebrow" data-ar="الخطوة 4 من 7">Step 4 of 7</div>
+  <h2 data-ar="أضف قفلًا ثانيًا بالتحقق بخطوتين">Add a second lock with two-factor authentication</h2>
+  <p class="why" data-why></p><div class="goal" data-goal></div>
+  <div class="toolwrap" id="tw-totp">
+    <div class="tool">
+      <h3 data-ar="تجربة حيّة: التطبيق والموقع يحسبان الرمز نفسه">Live demo: the app and the website compute the same code</h3>
+      <p style="margin-bottom:1.1rem;font-size:.9375rem" data-ar="عند تفعيل التحقق بخطوتين، يتشارك تطبيق المصادقة والموقع سرًّا واحدًا، غالبًا عبر مسح رمز QR. بعدها يحسب كلاهما رمزًا من 6 أرقام اعتمادًا على هذا السر والوقت الحالي، ويتغيّر كل 30 ثانية. أُنشئ هذا السر الآن ويُستخدم في هذه التجربة فقط.">When you turn on two-factor authentication, your authenticator app and the website share one secret, usually by scanning a QR code. From then on, both calculate a 6-digit code from that secret and the current time. The code changes every 30 seconds. This secret was created just now and exists only for this demo.</p>
+      <div class="devices">
+        <div class="dev"><div class="t" data-ar="تطبيق المصادقة">Authenticator app</div><div class="code" id="totpCode">------</div>
+          <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ringArc" cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0" transform="rotate(-90 22 22)"/></svg>
+          <div class="t" style="margin:.5rem 0 0" data-ar="السر المشترك">Shared secret</div><div class="secret" id="totpSecret"></div></div>
+        <div class="dev"><div class="t" data-ar="الموقع">Website</div>
+          <p style="margin:.4rem 0 1rem;font-size:.9375rem" data-ar="أدخل الرمز الظاهر في التطبيق:">Enter the code from the app:</p>
+          <form class="inline" id="totpForm"><input type="text" id="totpIn" class="ltr" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" aria-label="6-digit code"><button class="btn primary" type="submit" data-ar="تحقق">Verify</button></form>
+          <p id="totpMsg" style="margin-top:.8rem;font-weight:500;min-height:1.75rem;font-size:.9375rem" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <div class="after">
+      <h3 data-ar="اختيار الطريقة، من الأقوى إلى الأضعف">Choosing a method, strongest first</h3>
+      <div class="scroll"><table><thead><tr><th data-ar="الطريقة">Method</th><th data-ar="ملاحظات">Notes</th></tr></thead><tbody>
+        <tr><td><b data-ar="مفتاح المرور (passkey) أو مفتاح أمان مادي">Passkey or hardware security key</b></td><td data-ar="الأقوى. يعمل مع الموقع الحقيقي فقط، فلا تستطيع صفحة مزيفة التقاطه.">The strongest option. It works only on the real site, so a fake page can’t capture it.</td></tr>
+        <tr><td><b data-ar="تطبيق مصادقة">Authenticator app</b></td><td data-ar="قوي ويكفي لمعظم الناس. لكن المحتال قد يخدعك لتكتب الرمز في موقع مزيف.">Strong and good enough for most people. A scammer can still trick you into typing the code on a fake site.</td></tr>
+        <tr><td><b data-ar="رمز عبر SMS">SMS code</b></td><td data-ar="أفضل من لا شيء، لكن يمكن اختطاف رقمك عبر SIM swap.">Better than nothing, but your number can be hijacked with a SIM swap.</td></tr>
+        <tr><td><b data-ar="بدون خطوة ثانية">No second step</b></td><td data-ar="تكفي كلمة مرور مسرّبة للاستيلاء على الحساب.">A leaked password is enough to take over the account.</td></tr>
+      </tbody></table></div>
+      <p class="note" data-ar="عند التفعيل، احفظ رموز الاحتياطي (backup codes) في مكان غير هاتفك، حتى لا يحرمك فقدانه من الوصول إلى حسابك."><b>When you enable it,</b> save the backup codes somewhere other than your phone, so losing the phone doesn’t lock you out.</p>
+    </div>
+  </div>
+  <div class="pager" data-pager></div>
+</section>
+
+<!-- 5 -->
+<section class="chapter" data-ch="5" hidden>
+  <div class="eyebrow" data-ar="الخطوة 5 من 7">Step 5 of 7</div>
+  <h2 data-ar="تعلّم كشف التصيّد">Learn to spot phishing</h2>
+  <p class="why" data-why></p><div class="goal" data-goal></div>
+  <div class="toolwrap" id="tw-link">
+    <div class="tool">
+      <h3 data-ar="افحص الرابط قبل أن تفتحه">Check a link before you open it</h3>
+      <form id="urlForm"><div class="field"><label for="urlIn"><span data-s data-ar="الصق رابطًا (يُحلَّل هنا ولا يُفتح)">Paste a link (it is analyzed here and never opened)</span></label>
+        <div class="inline"><input type="text" class="ltr" id="urlIn" autocomplete="off" spellcheck="false" placeholder="https://..."><button class="btn primary" type="submit" data-ar="افحص">Check</button></div></div></form>
+      <div class="lbl"><span data-s data-ar="أو جرّب مثالًا:">Or try an example:</span></div><div class="chips" id="urlSamples"></div>
+      <div id="urlRes" class="verdict" hidden></div>
+    </div>
+  </div>
+  <div class="toolwrap" id="tw-quiz">
+    <div class="tool">
+      <h3 data-ar="احتيال أم رسالة سليمة؟">Scam or legitimate?</h3>
+      <div id="quiz"></div>
+      <p id="quizScore" class="note" style="margin-top:1rem" hidden></p>
+    </div>
+    <div class="after">
+      <h3 data-ar="قواعد تكفي لمعظم الحالات">Rules that cover most cases</h3>
+      <ul>
+        <li data-ar="لا تفتح الروابط الواردة في الرسائل. افتح التطبيق أو اكتب العنوان بنفسك.">Don’t open links in messages. Open the app or type the address yourself.</li>
+        <li data-ar="الاستعجال والتهديد والمكاسب المالية السهلة علامات تحذير بحد ذاتها.">Urgency, threats and offers of easy money are warning signs on their own.</li>
+        <li data-ar="لا تشارك رمز التحقق مع أحد، حتى لو ادّعى أنه من الدعم الفني.">Never share a verification code with anyone, even someone claiming to be support.</li>
+        <li data-ar="الامتدادات المزدوجة مثل file.pdf.exe برامج متنكّرة.">Double extensions such as <span class="ltr">file.pdf.exe</span> are programs in disguise.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pager" data-pager></div>
+</section>
+
+<!-- 6 -->
+<section class="chapter" data-ch="6" hidden>
+  <div class="eyebrow" data-ar="الخطوة 6 من 7">Step 6 of 7</div>
+  <h2 data-ar="احمِ وسائل استرداد حسابك">Protect your account recovery</h2>
+  <p class="why" data-why></p><div class="goal" data-goal></div>
+  <div class="toolwrap" id="tw-rec"><div class="tool"><h3 data-ar="راجع حسابك الرئيسي">Review your main account</h3><ul class="cl" id="cl6"></ul>
+    <div class="prog"><div class="meter"><span id="pg6"></span></div><div class="meta"><span id="pg6t"></span><span></span></div></div></div></div>
+  <div class="pager" data-pager></div>
+</section>
+
+<!-- 7 -->
+<section class="chapter" data-ch="7" hidden>
+  <div class="eyebrow" data-ar="الخطوة 7 من 7">Step 7 of 7</div>
+  <h2 data-ar="أمّن أجهزتك وشبكتك">Secure your devices and network</h2>
+  <p class="why" data-why></p><div class="goal" data-goal></div>
+  <div class="toolwrap" id="tw-dev"><div class="tool"><h3 data-ar="افحص أجهزتك وشبكتك">Check your devices and network</h3><ul class="cl" id="cl7"></ul>
+    <div class="prog"><div class="meter"><span id="pg7"></span></div><div class="meta"><span id="pg7t"></span><span></span></div></div></div></div>
+  <div class="pager" data-pager></div>
+</section>
+
+<!-- 8 -->
+<section class="chapter" data-ch="8" hidden>
+  <div class="eyebrow" data-ar="الملخص">Summary</div>
+  <h2 data-ar="نتيجتك الأمنية">Your security score</h2>
+  <p class="why" data-why></p>
+  <div class="tool"><div class="final">
+    <svg class="gauge" id="gauge" viewBox="0 0 120 120" role="img" aria-label="Score"></svg>
+    <div><div class="level" id="lvl"></div><div id="lvlTxt" style="color:var(--muted);margin-top:.3rem"></div></div>
+  </div><ul class="brk" id="brk"></ul></div>
+  <div class="tool emerg"><h3 data-ar="إذا تعرّض أحد حساباتك للاختراق">If an account is compromised</h3><ol id="emerg"></ol></div>
+  <div class="after"><p class="lead" data-ar="عُد كل ستة أشهر وراجع أي بند لم يكتمل.">Come back every six months and review anything left unchecked.</p>
+    <div class="btns"><button class="btn" id="replay" data-ar="أعد تمرين تسجيل الدخول">Replay the sign-in exercise</button><button class="btn" id="reset" data-ar="إعادة ضبط تقدّمي">Reset my progress</button></div>
+    <p class="foot" style="margin-top:.75rem" data-ar="للتوعية فقط. التقديرات تقريبية، وعليك اتباع الإرشادات الرسمية لمزوّد حسابك.">For awareness only. Estimates are approximate; follow your account provider’s official guidance.</p></div>
+  <div class="pager" data-pager></div>
+</section>
+</div></main>
+</div>
+</div>
+
+<script>
+(function(){
+document.documentElement.lang='en';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const B=(en,ar,c)=>'<span class="en">'+en+'</span><span class="ar'+(c?' '+c:'')+'" lang="ar" dir="rtl">'+ar+'</span>';
+const BP=(p,c)=>B(p[0],p[1],c);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function biStatic(){
+  $$('[data-ar]').forEach(el=>{
+    const ar=el.dataset.ar;
+    if(el.tagName==='OPTION'){el.dataset.en=el.textContent;el.textContent=el.textContent+' / '+ar;return}
+    const inl=el.hasAttribute('data-s')||el.matches('button,summary,th,.chip');
+    el.innerHTML='<span class="en">'+el.innerHTML+'</span><span class="ar'+(inl?' s':'')+'" lang="ar" dir="rtl">'+ar+'</span>';
+    el.removeAttribute('data-ar')});
+}
+
+/* ---------- state ---------- */
+const KEY='safepath-v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+const sv=load();
+const S={view:'gate',ch:0,tool:null,pw:'',gate:!!sv.gate,pending:null,done:sv.done||{},c6:sv.c6||[],c7:sv.c7||[],ans:sv.ans||{},urlTried:!!sv.urlTried,shared:sv.shared||null};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({gate:S.gate,done:S.done,c6:S.c6,c7:S.c7,ans:S.ans,urlTried:S.urlTried,shared:S.shared}))}catch(e){}}
+
+/* ---------- content ---------- */
+const NAMES=[['Welcome','البداية'],['Create a password','إنشاء كلمة مرور'],['Test its strength','اختبار القوة'],['Don’t reuse it','عدم تكرارها'],['Two-factor','التحقق بخطوتين'],['Spot phishing','كشف التصيّد'],['Secure recovery','حماية الاسترداد'],['Secure devices','حماية الأجهزة'],['Your score','نتيجتك']];
+const TITLES=[null,['Create a strong password','أنشئ كلمة مرور قوية'],['Test how strong it is','اختبر مدى قوتها'],['Why you should never reuse passwords','لماذا لا يجب تكرار كلمة المرور'],['Add a second lock with two-factor authentication','أضف قفلًا ثانيًا بالتحقق بخطوتين'],['Learn to spot phishing','تعلّم كشف التصيّد'],['Protect your account recovery','احمِ وسائل استرداد حسابك'],['Secure your devices and network','أمّن أجهزتك وشبكتك']];
+const BLURB=[null,['Generate a password nobody can guess','أنشئ كلمة مرور يستحيل تخمينها'],['See how long an attacker would need','اعرف كم يحتاج المهاجم من وقت'],['See how one leak opens many accounts','شاهد كيف يفتح تسريب واحد عدة حسابات'],['Require a second step to sign in','اشترط خطوة ثانية لتسجيل الدخول'],['Practice recognizing scams','تدرّب على اكتشاف الاحتيال'],['Close the “Forgot password” loophole','أغلق ثغرة «نسيت كلمة المرور»'],['Protect the device and network you use','احمِ الجهاز والشبكة اللذين تستخدمهما']];
+const WHY=[null,
+['Everything starts with the password itself. Generate one that no one can guess and no other account shares.','كل شيء يبدأ بكلمة المرور نفسها. أنشئ واحدة يستحيل تخمينها ولا يستخدمها أي حساب آخر.'],
+['Check the password you just made the way an attacker would: how many guesses does it take, and how fast can they try?','افحص كلمة المرور التي أنشأتها كما يفعل المهاجم: كم محاولة تحتاج، وبأي سرعة يمكنه تجربتها؟'],
+['Even a strong password fails if you reuse it. See what happens when one small website leaks it.','حتى أقوى كلمة مرور تفقد قيمتها إذا استخدمتها في أكثر من موقع. شاهد ما يحدث عندما يتسرّب موقع صغير واحد.'],
+['Unique passwords limit the damage, but passwords can still be stolen. A second step means a stolen password alone is not enough.','كلمات المرور الفريدة تحدّ من الضرر، لكنها قد تُسرق مع ذلك. الخطوة الثانية تجعل كلمة المرور المسروقة وحدها غير كافية.'],
+['Many attacks don’t break anything. They trick you into handing over a password or a code. Practice recognizing them.','كثير من الهجمات لا تخترق شيئًا، بل تخدعك لتسلّم كلمة المرور أو الرمز بنفسك. تدرّب على اكتشافها.'],
+['Even a strong account can be taken over through “Forgot password”. Whoever controls your email and recovery details controls the rest.','حتى الحساب القوي يمكن الاستيلاء عليه عبر «نسيت كلمة المرور». ومن يتحكم ببريدك ووسائل الاسترداد يتحكم ببقية حساباتك.'],
+['Your accounts are only as safe as the device you sign in from and the network you use.','أمان حساباتك مرهون بأمان الجهاز الذي تدخل منه والشبكة التي تتصل بها.'],
+['Here is where you stand, and what is left to do.','هذه حالتك الآن، وهذا ما تبقى لتنجزه.']];
+const GOAL=[null,['Generate a password and copy it','أنشئ كلمة مرور وانسخها'],['Test a password that scores 60 bits or more','اختبر كلمة مرور تبلغ 60 بت أو أكثر'],['Give every account a unique password','اجعل لكل حساب كلمة مرور خاصة به'],['Enter the correct code in the demo','أدخل الرمز الصحيح في التجربة'],['Check one link and finish the quiz','افحص رابطًا وأكمل الاختبار'],['Complete the recovery checklist','أكمل قائمة الاسترداد'],['Complete the devices checklist','أكمل قائمة الأجهزة']];
+const W=[0,10,10,15,15,15,20,15];
+
+const TOOLS=[
+ {id:'gen',ch:1,n:['Password generator','مولّد كلمات المرور'],s:['Generator','المولّد'],d:['Creates random passwords on your device using the browser’s secure random generator.','ينشئ كلمات مرور عشوائية على جهازك باستخدام المولّد العشوائي الآمن في المتصفح.']},
+ {id:'check',ch:2,n:['Password strength checker','فاحص قوة كلمة المرور'],s:['Strength','القوة'],d:['Estimates how long an attacker would need to guess a password. Nothing you type leaves this page.','يقدّر الوقت الذي يحتاجه المهاجم لتخمين كلمة المرور. ما تكتبه لا يغادر هذه الصفحة.']},
+ {id:'reuse',ch:3,n:['Password reuse simulator','محاكي تكرار كلمة المرور'],s:['Reuse','التكرار'],d:['See how one leaked password can open every account that shares it.','شاهد كيف تفتح كلمة مرور مسرّبة واحدة كل الحسابات التي تشاركها.']},
+ {id:'totp',ch:4,n:['Two-factor demo','تجربة التحقق بخطوتين'],s:['Two-factor','خطوتان'],d:['Watch an authenticator app and a server produce the same one-time code.','شاهد تطبيق المصادقة والخادم يولّدان رمز الاستخدام الواحد نفسه.']},
+ {id:'link',ch:5,n:['Link checker','فاحص الروابط'],s:['Links','الروابط'],d:['Flags common tricks in a link’s structure. It never opens the link.','ينبّه إلى الحيل الشائعة في بنية الرابط، ولا يفتحه أبدًا.']},
+ {id:'quiz',ch:5,n:['Phishing quiz','اختبار التصيّد'],s:['Quiz','الاختبار'],d:['Five realistic messages. Decide which ones are scams.','خمس رسائل واقعية. حدّد أيها احتيال.']},
+ {id:'rec',ch:6,n:['Account recovery checklist','قائمة حماية الاسترداد'],s:['Recovery','الاسترداد'],d:['Seven checks that close the “Forgot password” loophole.','سبع خطوات تسدّ ثغرة «نسيت كلمة المرور».']},
+ {id:'dev',ch:7,n:['Devices and network checklist','قائمة الأجهزة والشبكة'],s:['Devices','الأجهزة'],d:['Seven habits that protect the device and network you sign in from.','سبع عادات تحمي الجهاز والشبكة التي تدخل منها.']}];
+
+const CL6=[
+{t:['My main email has a unique password and two-factor authentication','بريدي الرئيسي له كلمة مرور فريدة وتحقق بخطوتين'],d:['Email can reset every other account, so protect it the most. Use an authenticator app or a passkey.','يستطيع البريد إعادة تعيين كل حساباتك الأخرى، لذا امنحه أعلى حماية. استخدم تطبيق مصادقة أو مفتاح مرور (passkey).']},
+{t:['My recovery phone number and email are up to date','رقم الاسترداد وبريد الاسترداد محدّثان'],d:['Check them in your email’s security settings. Remove any old number you no longer own, since it may be reassigned to someone else.','راجعهما في إعدادات الأمان بحساب بريدك. احذف أي رقم قديم لم تعد تملكه، فقد يُعاد تخصيصه لشخص آخر.']},
+{t:['My backup codes are saved somewhere other than my phone','رموز الاحتياطي محفوظة في مكان غير هاتفي'],d:['Print them or store them in your password manager. A screenshot in your photo gallery is not safe.','اطبعها أو احفظها في مدير كلمات المرور. لقطة الشاشة في معرض الصور ليست آمنة.']},
+{t:['I reviewed the devices signed in to my account','راجعت الأجهزة المسجّل دخولها إلى حسابي'],d:['Open “Devices” or “Active sessions” in your account settings and sign out of anything you don’t recognize.','افتح «Devices» أو «Active sessions» في إعدادات الحساب، وسجّل الخروج من أي جهاز لا تعرفه.']},
+{t:['I removed apps I no longer use from my account','أزلت التطبيقات التي لم أعد أستخدمها من حسابي'],d:['Connected apps keep their access until you remove it. Look for “Third-party access” or similar in your security settings.','تحتفظ التطبيقات المرتبطة بصلاحية الوصول حتى تزيلها. ابحث عن «Third-party access» أو ما يشبهه في إعدادات الأمان.']},
+{t:['Sign-in alerts are turned on','تنبيهات تسجيل الدخول مفعّلة'],d:['You will hear about a suspicious attempt right away, not a week later. Turn them on for email, banking and social media.','ستعرف بأي محاولة مشبوهة فورًا لا بعد أسبوع. فعّلها للبريد والبنك ومواقع التواصل.']},
+{t:['My security-question answers are random, not real','إجابات أسئلة الأمان عشوائية وليست حقيقية'],d:['Your school or birthplace can be found online. If a site requires a security question, answer with a random word and save it in your password manager.','يمكن العثور على اسم مدرستك أو مكان ولادتك على الإنترنت. إذا طلب موقع سؤال أمان فأجب بكلمة عشوائية واحفظها في مدير كلمات المرور.']}];
+const CL7=[
+{t:['Automatic updates are on for my system, browser and apps','التحديثات التلقائية مفعّلة للنظام والمتصفح والتطبيقات'],d:['Most attacks use known flaws that already have a fix. Updating closes them.','معظم الهجمات تستغل ثغرات معروفة صدر لها إصلاح بالفعل، والتحديث يسدّها.']},
+{t:['My screen lock uses a 6-digit PIN or longer, or a biometric','قفل الشاشة برمز من 6 أرقام أو أكثر، أو ببصمة'],d:['A lost phone without a strong lock gives whoever finds it access to your accounts.','الهاتف الضائع بلا قفل قوي يمنح من يجده وصولًا إلى حساباتك.']},
+{t:['Disk encryption is on','تشفير القرص مفعّل'],d:['BitLocker on Windows and FileVault on Mac. Modern phones encrypt automatically once a screen lock is set.','BitLocker على Windows وFileVault على Mac. تشفّر الهواتف الحديثة بياناتها تلقائيًا بمجرد ضبط قفل الشاشة.']},
+{t:['I keep backups using the 3-2-1 rule','أحتفظ بنسخ احتياطية وفق قاعدة 3-2-1'],d:['Three copies of important files, on two kinds of storage, with one copy kept off-site. It also protects you from ransomware.','ثلاث نسخ من الملفات المهمة، على نوعين من وسائط التخزين، مع نسخة واحدة خارج المنزل. وهي تحميك أيضًا من برامج الفدية (ransomware).']},
+{t:['I avoid signing in to important accounts on public Wi-Fi','أتجنب الدخول إلى حساباتي المهمة عبر شبكات Wi-Fi العامة'],d:['Use mobile data or a trusted VPN instead. Fake hotspots can lead you to look-alike login pages.','استخدم بيانات الجوال أو VPN موثوقًا بدلًا منها. قد تقودك نقاط الاتصال المزيفة إلى صفحات دخول مقلّدة.']},
+{t:['My router’s default password is changed and it uses WPA2 or WPA3','غيّرت كلمة مرور الراوتر الافتراضية وأستخدم WPA2 أو WPA3'],d:['Open the router’s admin page, change both the admin password and the Wi-Fi password, and turn off WPS.','افتح صفحة إدارة الراوتر، وغيّر كلمة مرور المدير وكلمة مرور Wi-Fi، وعطّل WPS.']},
+{t:['I avoid cracked software and keep only a few trusted browser extensions','أتجنب البرامج المقرصنة وأكتفي بإضافات متصفح قليلة وموثوقة'],d:['Cracked software is a common way to install password-stealing malware, and extensions can read what you type on web pages.','البرامج المقرصنة وسيلة شائعة لتثبيت برمجيات سرقة كلمات المرور، والإضافات تستطيع قراءة ما تكتبه في صفحات الويب.']}];
+
+const LESSONS=[
+['Sign-in came first','طُلب منك الدخول أولًا','A site that only teaches has no reason to know who you are before you see a single page.','موقع غرضه التوعية فقط لا يحتاج أن يعرف هويتك قبل أن ترى أي صفحة.'],
+['No known organization behind it','لا جهة معروفة تقف خلفه','There was no company name, privacy policy or contact. Anyone can build a page like this in minutes.','لا اسم شركة ولا سياسة خصوصية ولا وسيلة تواصل. يستطيع أي شخص إنشاء صفحة كهذه في دقائق.'],
+['Email plus password is what attackers collect','البريد مع كلمة المرور هو ما يجمعه المهاجمون','They try the same pair on email, banking and social media. This is called credential stuffing, and you will see it in Step 3.','يجرّبون الزوج نفسه على البريد والبنك ومواقع التواصل، وهذا ما يسمى credential stuffing وسترى أثره في الخطوة 3.'],
+['Nothing warned you','لم يحذّرك شيء','There was no mention of two-factor authentication, password managers or what happens to your data.','لا إشارة إلى التحقق بخطوتين ولا إلى مديري كلمات المرور ولا إلى مصير بياناتك.']];
+const INSTEAD=[
+['Check before you type','تحقق قبل أن تكتب','Look at the address bar and ask who owns the site and why it needs your account.','انظر إلى شريط العنوان واسأل: من يملك الموقع، ولماذا يحتاج إلى حسابك؟'],
+['Never use a real password on an unfamiliar site','لا تستخدم كلمة مرور حقيقية في موقع غير مألوف','If you must try one, use a throwaway password you have never used anywhere else.','إذا اضطررت إلى تجربته، فاستخدم كلمة مرور مؤقتة لم تستخدمها في أي مكان آخر.'],
+['Let a password manager guard the login','دع مدير كلمات المرور يحرس تسجيل الدخول','It only fills your details on the real site, so a look-alike page gets nothing.','لا يملأ بياناتك إلا في الموقع الحقيقي، فلا تحصل الصفحة المقلّدة على شيء.']];
+
+/* ---------- helpers ---------- */
+function rnd(n){const lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function flash(btn,pair){if(btn._o===undefined)btn._o=btn.innerHTML;btn.innerHTML=BP(pair,'s');clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.innerHTML=btn._o;btn._o=undefined},1600)}
+async function copyText(text,btn,sel){try{await navigator.clipboard.writeText(text);flash(btn,['Copied','تم النسخ'])}catch(e){try{const r=document.createRange();r.selectNodeContents(sel);const g=getSelection();g.removeAllRanges();g.addRange(r)}catch(_){}flash(btn,['Select and copy','ظلّل النص وانسخه'])}}
+function level(b){return b<28?['bad','Very weak','ضعيفة جدًا']:b<40?['bad','Weak','ضعيفة']:b<60?['warn','Fair','مقبولة']:b<80?['good','Strong','قوية']:['good','Excellent','ممتازة']}
+function bar(el,b){const c=level(b)[0];el.className=c==='bad'?'':c;el.style.width=Math.min(100,b)+'%'}
+const pill=(c,en,ar)=>'<span class="pill '+c+'">'+B(en,ar,'s')+'</span>';
+
+/* ---------- progress ---------- */
+function quizCorrect(){return Object.keys(S.ans).filter(k=>S.ans[k]===QZ[k].a).length}
+function toolFrac(id){switch(id){case 'gen':return S.done.g1?1:0;case 'check':return S.done.g2?1:0;case 'reuse':return S.done.g3?1:0;case 'totp':return S.done.g4?1:0;
+ case 'link':return S.urlTried?1:0;case 'quiz':return Math.min(1,Object.keys(S.ans).length/QZ.length);case 'rec':return S.c6.length/CL6.length;case 'dev':return S.c7.length/CL7.length}return 0}
+function frac(i){if(i===5)return (S.urlTried?1/3:0)+(quizCorrect()/QZ.length)*(2/3);return toolFrac(['','gen','check','reuse','totp','','rec','dev'][i])}
+
+/* ---------- views ---------- */
+const homes={};
+function initTools(){TOOLS.forEach(t=>{t.el=$('#tw-'+t.id);const h=document.createElement('div');h.style.display='contents';t.el.parentNode.insertBefore(h,t.el);h.appendChild(t.el);homes[t.id]=h})}
+function visible(id){const t=TOOLS.find(x=>x.id===id);return S.view==='journey'&&t.ch===S.ch}
+
+function render(){
+  const v=S.view,app=v==='journey';
+  $('#gate').hidden=v!=='gate';$('#reveal').hidden=v!=='reveal';$('#app').hidden=!app;
+  $$('.chapter').forEach(c=>c.hidden=!(v==='journey'&&+c.dataset.ch===S.ch));
+  if(app){if(visible('check'))enter2();if(visible('reuse'))renderAcc();if(visible('totp'))enter4();if(v==='journey'&&S.ch===8)renderFinal()}
+  renderSide();refresh();
+}
+function renderSide(){
+  $('#navJourney').innerHTML=NAMES.map((n,i)=>{const d=i>=1&&i<=7&&frac(i)>=.999;
+    return '<li><button class="nav'+(d?' done':'')+'" data-go="'+i+'"'+(S.view==='journey'&&S.ch===i?' aria-current="step"':'')+'><i>'+(d?'✓':(i||'•'))+'</i><span class="lab">'+BP(n)+'</span></button></li>'}).join('');
+  const cur=$('.side [aria-current]');if(cur&&cur.scrollIntoView&&matchMedia('(max-width:899px)').matches)cur.scrollIntoView({inline:'center',block:'nearest'})}
+function refresh(){
+  $$('[data-goal]').forEach(m=>{const i=+m.closest('[data-ch]').dataset.ch,f=frac(i),ok=f>=.999,g=GOAL[i];
+    m.className='goal'+(ok?' ok':'');
+    const pc=f>0&&!ok?' ('+Math.round(f*100)+'%)':'';
+    m.innerHTML='<span class="dot"></span><span>'+B('Goal: '+g[0]+(ok?' (done)':pc),'الهدف: '+g[1]+(ok?' (تم)':pc))+'</span>'});
+  save()}
+
+function parse(h){let m;
+  if(m=/^#step-(\d)$/.exec(h))return {view:'journey',ch:Math.min(8,+m[1])};
+  return {view:'journey',ch:0}}
+function apply(r){S.view=r.view;if(r.view==='journey')S.ch=r.ch||0}
+function setHash(){const h=S.view==='journey'?'#step-'+S.ch:'';
+  try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}}
+function nav(view,x){apply({view,ch:x});setHash();render();window.scrollTo({top:0})}
+function fromHash(){
+  if(!S.gate){S.pending=parse(location.hash);S.view='gate';render();return}
+  apply(parse(location.hash));render()}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();nav('journey',+g.dataset.go)}});
+window.addEventListener('hashchange',fromHash);
+
+function build(){
+  $('#stepsList').innerHTML=[1,2,3,4,5,6,7].map(i=>'<li><button data-go="'+i+'"><span class="n">'+i+'</span><span><b>'+BP(TITLES[i])+'</b><span class="d">'+BP(BLURB[i])+'</span></span></button></li>').join('');
+  $$('[data-why]').forEach(p=>p.innerHTML=BP(WHY[+p.closest('[data-ch]').dataset.ch]));
+  $$('[data-pager]').forEach(p=>{const i=+p.closest('[data-ch]').dataset.ch;
+    p.innerHTML=(i>0?'<button class="btn" data-go="'+(i-1)+'"><small>'+B('Previous','السابق','s')+'</small>'+BP(NAMES[i-1])+'</button>':'<span></span>')+(i<8?'<button class="btn primary" data-go="'+(i+1)+'"><small>'+B('Next','التالي','s')+'</small>'+BP(NAMES[i+1])+'</button>':'<span></span>')});
+  $('#emerg').innerHTML=[['From a clean device, change your email password first, then the affected account.','من جهاز سليم، غيّر كلمة مرور بريدك أولًا ثم الحساب المتضرر.'],['Sign out of all devices and active sessions.','سجّل الخروج من جميع الأجهزة والجلسات النشطة.'],['Check forwarding rules, recovery details and connected apps for changes you didn’t make.','افحص قواعد إعادة التوجيه ووسائل الاسترداد والتطبيقات المرتبطة بحثًا عن تغييرات لم تجرها.'],['Change the password on every other account that used the same one.','غيّر كلمة المرور في كل حساب آخر كان يستخدم الكلمة نفسها.'],['If money is involved, call your bank right away and freeze the card.','إذا كانت أموالك معرّضة للخطر، فاتصل بالبنك فورًا وجمّد البطاقة.'],['Report it to the platform’s official support, and warn your contacts if messages were sent in your name.','أبلغ الدعم الرسمي للمنصة، ونبّه جهات اتصالك إن أُرسلت رسائل باسمك.']].map(p=>'<li>'+BP(p)+'</li>').join('');
+  const L=a=>a.map(x=>'<li><div><b>'+B(x[0],x[1])+'</b><span class="t">'+B(x[2],x[3])+'</span></div></li>').join('');
+  $('#lessons').innerHTML=L(LESSONS);$('#instead').innerHTML=L(INSTEAD)}
+
+/* theme */
+$('#themeBtn').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+
+/* ---------- sign-in gate ---------- */
+const EMAIL=/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+function validEmail(v){return EMAIL.test(v)&&!/\.\./.test(v)&&!/^\./.test(v)}
+function bindGate(){
+  const f=$('#gateForm'),em=$('#gEmail'),pw=$('#gPass');
+  function check(){const e=em.value.trim(),p=pw.value;let ok=true;
+    if(!validEmail(e)){ok=false;em.classList.add('bad');$('#eEmail').innerHTML=B('Enter a valid email address, for example name@example.com.','أدخل بريدًا إلكترونيًا صحيحًا، مثل name@example.com.')}else{em.classList.remove('bad');$('#eEmail').textContent=''}
+    if(!p){ok=false;pw.classList.add('bad');$('#ePass').innerHTML=B('Enter your password.','أدخل كلمة المرور.')}else{pw.classList.remove('bad');$('#ePass').textContent=''}
+    return ok}
+  f.onsubmit=e=>{e.preventDefault();
+    if(!check())return;
+    em.value='';pw.value='';           /* nothing is stored or sent: both fields are cleared at once */
+    S.gate=true;S.view='reveal';render();window.scrollTo({top:0});save()};
+  em.oninput=()=>{if(em.classList.contains('bad'))check()};
+  pw.oninput=()=>{if(pw.classList.contains('bad'))check()};
+  $('#revGo').onclick=()=>{S.pending=null;resetProgress();nav('journey',0)};
+  $('#replay').onclick=()=>{S.gate=false;S.view='gate';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render();window.scrollTo({top:0});save()}}
+
+/* ---------- 1 generator ---------- */
+const WORDS=[...new Set('apple anchor arrow autumn bamboo basket beacon birch blanket bridge button cactus candle canyon carpet castle cedar cherry circle cliff clover cobalt comet copper coral cotton crane crystal dagger delta desert dolphin dragon drum eagle ember falcon feather fiddle forest fossil garden ginger glacier granite harbor harvest hazel helmet honey island ivory jasmine jungle kettle lantern laurel lemon lizard magnet maple marble meadow mirror monsoon mosaic nectar needle nickel oasis olive orchid otter paddle pebble pepper piano pillow planet pocket prairie quartz rabbit raven ribbon river rocket saddle saffron salmon shadow silver spiral summit sunset thistle thunder timber tulip tunnel velvet violet walnut whistle willow window winter yellow zephyr anvil bishop bronze cabin cannon compass curtain dune echo fabric flute galaxy goblet hammer jacket kernel ladder lotus mango noodle orbit parrot quiver radar sparrow tablet umbrella vessel wagon yarrow zenith'.split(/\s+/))];
+let mode='c',gBits=0;
+function genChars(){
+  const amb=$('#oAmb').checked,strip=s=>amb?s.replace(/[O0Il1o]/g,''):s,sets=[];
+  if($('#oLow').checked)sets.push(strip('abcdefghijklmnopqrstuvwxyz'));
+  if($('#oUp').checked)sets.push(strip('ABCDEFGHIJKLMNOPQRSTUVWXYZ'));
+  if($('#oNum').checked)sets.push(strip('0123456789'));
+  if($('#oSym').checked)sets.push('!@#$%^&*-_=+?');
+  if(!sets.length){sets.push('abcdefghijklmnopqrstuvwxyz');$('#oLow').checked=true}
+  const n=+$('#len').value,pool=sets.join(''),out=sets.map(s=>s[rnd(s.length)]);
+  while(out.length<n)out.push(pool[rnd(pool.length)]);
+  gBits=n*Math.log2(pool.length);return shuffle(out).join('')}
+function genWords(){
+  const n=+$('#wc').value,sep=$('#sep').value,w=[];
+  for(let i=0;i<n;i++)w.push(WORDS[rnd(WORDS.length)]);
+  gBits=n*Math.log2(WORDS.length);let s=w.join(sep);
+  if($('#wNum').checked){s+=sep+String(rnd(100)).padStart(2,'0');gBits+=Math.log2(100)}return s}
+function gen(){const p=mode==='c'?genChars():genWords();S.pw=p;$('#pwOut').textContent=p;
+  const b=Math.round(gBits),l=level(gBits);
+  $('#genBits').innerHTML=B('Strength: '+b+' bits','القوة: '+b+' بت');
+  $('#genLvl').innerHTML=pill(l[0],l[1],l[2]);bar($('#genBar'),gBits)}
+function setMode(m){mode=m;$('#tabC').setAttribute('aria-selected',m==='c');$('#tabW').setAttribute('aria-selected',m==='w');$('#optC').hidden=m!=='c';$('#optW').hidden=m!=='w';gen()}
+function bindGen(){
+  $('#tabC').onclick=()=>setMode('c');$('#tabW').onclick=()=>setMode('w');$('#gen').onclick=gen;
+  $('#len').oninput=e=>{$('#lenV').textContent=e.target.value;gen()};
+  $('#wc').oninput=e=>{$('#wcV').textContent=e.target.value;gen()};
+  ['oLow','oUp','oNum','oSym','oAmb','sep','wNum'].forEach(id=>$('#'+id).onchange=gen);
+  $('#copyPw').onclick=e=>{copyText(S.pw,e.currentTarget,$('#pwOut'));S.done.g1=true;refresh();renderSide()};
+  gen()}
+
+/* ---------- 2 checker ---------- */
+const COMMON=['123456','password','12345678','qwerty','123456789','12345','1234','111111','1234567','dragon','123123','baseball','abc123','football','monkey','letmein','696969','shadow','master','666666','qwertyuiop','123321','mustang','1234567890','michael','654321','superman','1qaz2wsx','7777777','121212','000000','qazwsx','123qwe','killer','trustno1','jordan','zxcvbnm','asdfgh','hunter','soccer','batman','tigger','sunshine','iloveyou','charlie','freedom','princess','welcome','admin','login','passw0rd','p@ssw0rd','ahmed','mohammed','mohamed','abdullah','saudi','riyadh','allah','nasser','khaled','fahad','12341234','qwer1234','1q2w3e4r','q1w2e3r4','secret','whatever','summer','winter','spring','flower','cookie','pepper','ginger','computer','internet'];
+const ROWS=['qwertyuiop','asdfghjkl','zxcvbnm','1234567890'];
+const WSET=new Set(WORDS);
+function seqCount(s){let c=0;const t=s.toLowerCase();
+  for(let i=0;i+3<=t.length;i++){const a=t.charCodeAt(i),b=t.charCodeAt(i+1),d=t.charCodeAt(i+2);if((b-a===1&&d-b===1)||(a-b===1&&b-d===1))c++}
+  for(const r of ROWS){const rr=[...r].reverse().join('');for(let i=0;i+4<=t.length;i++){const x=t.slice(i,i+4);if(r.includes(x)||rr.includes(x))c++}}return Math.min(c,4)}
+function analyze(pw){
+  const len=[...pw].length,lower=pw.toLowerCase();
+  const leet=lower.replace(/[@4]/g,'a').replace(/3/g,'e').replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/[$5]/g,'s').replace(/7/g,'t');
+  const stripped=leet.replace(/[^a-z]/g,'');
+  const isCommon=COMMON.includes(lower)||COMMON.includes(leet)||(stripped.length>=4&&COMMON.includes(stripped));
+  const hasCommon=!isCommon&&COMMON.some(c=>c.length>=5&&/[a-z]/.test(c)&&leet.includes(c));
+  const toks=pw.split(/[^\p{L}]+/u).filter(Boolean);
+  const isPass=toks.length>=4&&toks.every(t=>WSET.has(t.toLowerCase()));
+  const seq=seqCount(pw),year=/(19|20)\d{2}/.test(pw),rep=/(.)\1{2,}/.test(pw)||/^(.{1,8}?)\1+$/.test(pw);
+  const cl={lo:/[a-z]/.test(pw),up:/[A-Z]/.test(pw),nu:/\d/.test(pw),sy:/[^A-Za-z0-9\p{L}]/u.test(pw),ot:/[^\x00-\x7F]/.test(pw)};
+  let bits;
+  if(isPass){bits=toks.length*Math.log2(WORDS.length)+((pw.match(/\d/g)||[]).length)*3.32}
+  else{let base=pw;const m=pw.match(/^(.{1,8}?)\1+$/);if(m)base=m[1];
+    const bc=[...base],u=new Set(bc).size,eff=u+(bc.length-u)*.25;
+    const pool=(cl.lo?26:0)+(cl.up?26:0)+(cl.nu?10:0)+(cl.sy?33:0)+(cl.ot?40:0)||10;
+    bits=eff*Math.log2(pool);bits-=seq*6;if(year)bits-=6.5;if(hasCommon)bits-=14;if(isCommon)bits=Math.min(bits,8)}
+  bits=Math.max(1,bits);
+  const kinds=Object.values(cl).filter(Boolean).length;
+  const checks=[
+   len>=16?['ok',['Good length ('+len+' characters).','طول جيد ('+len+' حرفًا).']]:len>=12?['mid',['Acceptable ('+len+' characters), but 16 or more is better.','طول مقبول ('+len+' حرفًا)، لكن الأفضل 16 فأكثر.']]:['no',['Too short ('+len+' characters). Use at least 12.','قصيرة جدًا ('+len+' حرفًا). استخدم 12 على الأقل.']],
+   isPass?['ok',['A passphrase of random words, which is an excellent approach.','عبارة مرور من كلمات عشوائية، وهي طريقة ممتازة.']]:kinds>=3?['ok',['Good mix of letters, numbers and symbols.','مزيج جيد من الحروف والأرقام والرموز.']]:['mid',['Limited variety. Add more character types or make it longer.','تنوّع محدود. أضف أنواعًا أخرى من الأحرف أو اجعلها أطول.']],
+   isCommon?['no',['One of the most common passwords. Attackers try it in the first seconds.','من أكثر كلمات المرور شيوعًا، ويجرّبها المهاجمون في الثواني الأولى.']]:hasCommon?['mid',['Contains a common word, even with some letters swapped for symbols.','تحتوي على كلمة شائعة، حتى لو استُبدلت بعض حروفها برموز.']]:['ok',['Not on our list of common passwords.','ليست ضمن قائمتنا لكلمات المرور الشائعة.']],
+   seq?['no',['Contains a predictable sequence such as 123, abc or a keyboard row.','تحتوي على تسلسل متوقع مثل 123 أو abc أو صف من لوحة المفاتيح.']]:['ok',['No obvious sequences.','لا توجد تسلسلات واضحة.']],
+   year?['mid',['Contains a year, which attackers try early.','تحتوي على سنة، وهي من أولى ما يجرّبه المهاجمون.']]:['ok',['No obvious years.','لا توجد سنوات واضحة.']],
+   rep?['no',['Contains repeated characters or a repeating pattern.','تحتوي على أحرف مكررة أو نمط يتكرر.']]:['ok',['No obvious repetition.','لا يوجد تكرار واضح.']]];
+  return {bits,checks}}
+function fmtT(s){
+  if(s<1)return ['less than a second','أقل من ثانية'];
+  const T=[[60,1,'second','ثانية','ثانيتان','ثوانٍ'],[3600,60,'minute','دقيقة','دقيقتان','دقائق'],[86400,3600,'hour','ساعة','ساعتان','ساعات'],[31557600,86400,'day','يوم','يومان','أيام']];
+  for(const [lim,div,en,a,b,c] of T){if(s<lim){const n=Math.max(1,Math.round(s/div));return [n+' '+en+(n>1?'s':''),n===1?a:n===2?b:n<=10?n+' '+c:n+' '+a]}}
+  const y=s/31557600;
+  if(y<1000){const n=Math.round(y);return [n+' year'+(n>1?'s':''),n===1?'سنة':n===2?'سنتان':n<=10?n+' سنوات':n+' سنة']}
+  if(y<1e6){const k=Math.round(y/1000);return ['about '+k+' thousand years','نحو '+k+' ألف سنة']}
+  if(y<1e9){const k=Math.round(y/1e6);return ['about '+k+' million years','نحو '+k+' مليون سنة']}
+  if(y<1.38e10){const k=Math.round(y/1e9);return ['about '+k+' billion years','نحو '+k+' مليار سنة']}
+  return ['longer than the age of the universe','أطول من عمر الكون']}
+function runAnalyze(){
+  const v=$('#pwIn').value;if(!v){$('#anRes').hidden=true;return}
+  const r=analyze(v);$('#anRes').hidden=false;bar($('#anBar'),r.bits);
+  const l=level(r.bits),b=Math.round(r.bits);
+  $('#anBits').innerHTML=B('Strength: '+b+' bits','القوة: '+b+' بت');$('#anLvl').innerHTML=pill(l[0],l[1],l[2]);
+  $('#anChecks').innerHTML=r.checks.map(([k,p])=>'<li class="'+k+'"><b>'+(k==='ok'?'✓':k==='no'?'✕':'!')+'</b><span>'+BP(p)+'</span></li>').join('');
+  const sc=[[['Guessing on a login page (100 tries/second)','التخمين عبر صفحة تسجيل الدخول (100 محاولة في الثانية)'],100],[['Stolen database with a slow hash such as bcrypt (10,000/second)','قاعدة بيانات مسروقة بتجزئة بطيئة مثل bcrypt (10,000 محاولة في الثانية)'],1e4],[['Stolen database with a weak hash and powerful hardware (100 billion/second)','قاعدة بيانات مسروقة بتجزئة ضعيفة وعتاد قوي (100 مليار محاولة في الثانية)'],1e11]];
+  $('#anCrack').innerHTML=sc.map(([n,rate])=>'<tr><td>'+BP(n)+'</td><td><b>'+BP(fmtT(Math.pow(2,r.bits-1)/rate))+'</b></td></tr>').join('');
+  if(r.bits>=60&&!S.done.g2){S.done.g2=true;refresh();renderSide()}}
+function enter2(){const i=$('#pwIn');if(!i.value&&S.pw)i.value=S.pw;runAnalyze()}
+function bindCheck(){
+  $('#pwIn').oninput=runAnalyze;
+  $('#showPw').onchange=e=>$('#pwIn').type=e.target.checked?'text':'password';
+  $('#samples').innerHTML=['ahmed2020','P@ssw0rd!','Tr0ub4dor&3','cedar-orbit-pepper-falcon-mirror-glacier-ember-violet'].map(s=>'<button type="button" class="chip ltr">'+s+'</button>').join('');
+  $('#samples').onclick=e=>{const b=e.target.closest('.chip');if(b){$('#pwIn').value=b.textContent;runAnalyze()}}}
+
+/* ---------- 3 reuse ---------- */
+const ACC=[['mail',['Email','البريد الإلكتروني'],['Can reset every other account','يستطيع إعادة تعيين كل الحسابات الأخرى']],['bank',['Banking app','التطبيق البنكي'],['Direct access to your money','وصول مباشر إلى أموالك']],['social',['Social media','مواقع التواصل'],['Your identity among friends','هويتك أمام أصدقائك']],['cloud',['Cloud storage','التخزين السحابي'],['Your photos and documents','صورك ومستنداتك']],['shop',['Online store','متجر إلكتروني'],['Saved cards and addresses','بطاقات وعناوين محفوظة']],['work',['Work account','حساب العمل'],['Your employer’s data','بيانات جهة عملك']],['game',['Gaming account','حساب الألعاب'],['Balance and tradable items','رصيد وعناصر قابلة للبيع']],['forum',['Old forum you forgot about','منتدى قديم نسيته'],['Weak security, rarely updated','حماية ضعيفة وتحديثات نادرة']]];
+if(!S.shared)S.shared=Object.fromEntries(ACC.map(a=>[a[0],a[0]!=='bank']));
+let fallen=null;
+function renderAcc(){
+  $('#acc').innerHTML=ACC.map(([id,n,h])=>{const st=fallen?(fallen.has(id)?'fallen':'safe'):'';
+    return '<div class="row '+st+'"><div>'+BP(n)+'<small>'+BP(h)+'</small></div><input type="checkbox" class="sw" role="switch" data-id="'+id+'" aria-label="'+n[0]+': shared password" '+(S.shared[id]?'checked':'')+'><span class="st">'+(fallen?(fallen.has(id)?pill('bad','Taken over','مخترق'):pill('good','Safe','سليم')):'')+'</span></div>'}).join('');
+  checkUnique()}
+function checkUnique(){const all=ACC.every(a=>!S.shared[a[0]]);if(all&&!S.done.g3){S.done.g3=true;refresh();renderSide()}else if(!all&&S.done.g3){delete S.done.g3;refresh();renderSide()}}
+function bindReuse(){
+  $('#breach').innerHTML=ACC.map(a=>'<option value="'+a[0]+'"'+(a[0]==='forum'?' selected':'')+' data-en="'+a[1][0]+'">'+a[1][0]+' / '+a[1][1]+'</option>').join('');
+  $('#acc').onchange=e=>{const t=e.target;if(t.dataset.id){S.shared[t.dataset.id]=t.checked;fallen=null;$('#breachMsg').hidden=true;renderAcc()}};
+  $('#allUnique').onclick=()=>{ACC.forEach(a=>S.shared[a[0]]=false);fallen=null;$('#breachMsg').hidden=true;renderAcc()};
+  $('#runBreach').onclick=()=>{
+    const id=$('#breach').value,acc=ACC.find(a=>a[0]===id),nm=acc[1];
+    fallen=new Set([id]);if(S.shared[id])ACC.forEach(a=>{if(S.shared[a[0]])fallen.add(a[0])});
+    renderAcc();const n=fallen.size,m=$('#breachMsg');m.hidden=false;
+    let en,ar;
+    if(n===1){en='Only “'+nm[0]+'” was affected. Because each password is unique, the leak gave the attacker nothing else.';ar='تأثّر حساب «'+nm[1]+'» وحده. ولأن كلمة مرور كل حساب فريدة، لم يستفد المهاجم من التسريب في أي مكان آخر.'}
+    else{en=n+' of 8 accounts were taken over because “'+nm[0]+'” leaked. Attackers automatically try a leaked password on other sites. This is called credential stuffing.';ar='سقط '+n+' حسابات من 8 بسبب تسريب «'+nm[1]+'». يجرّب المهاجمون كلمة المرور المسرّبة آليًا على مواقع أخرى، وهذا ما يسمى credential stuffing.'}
+    if(fallen.has('mail')&&n>1){en+=' Since your email was taken over, the attacker can also use “Forgot password” on the rest. Step 6 covers this.';ar+=' وبما أن بريدك سقط، يستطيع المهاجم استخدام «نسيت كلمة المرور» على بقية الحسابات. تعالج الخطوة 6 هذه المشكلة.'}
+    m.innerHTML='<b>'+B('Result:','النتيجة:','s')+'</b> '+B(en,ar)}}
+
+/* ---------- 4 two-factor ---------- */
+const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+let tKey=null,tTimer=null;
+function b32(bytes){let b='',o='';for(const x of bytes)b+=x.toString(2).padStart(8,'0');for(let i=0;i+5<=b.length;i+=5)o+=B32[parseInt(b.slice(i,i+5),2)];return o}
+async function totp(off){const c=Math.floor(Date.now()/30000)+off,buf=new ArrayBuffer(8),dv=new DataView(buf);
+  dv.setUint32(0,Math.floor(c/4294967296));dv.setUint32(4,c>>>0);
+  const sig=new Uint8Array(await crypto.subtle.sign('HMAC',tKey,buf)),o=sig[19]&15;
+  const n=(((sig[o]&0x7f)<<24)|(sig[o+1]<<16)|(sig[o+2]<<8)|sig[o+3])%1000000;return String(n).padStart(6,'0')}
+async function tick(){if(!visible('totp')||!tKey)return;
+  const code=await totp(0);$('#totpCode').textContent=code.slice(0,3)+' '+code.slice(3);
+  const left=30-((Date.now()/1000)%30);$('#ringArc').style.strokeDashoffset=String(113.1*(1-left/30))}
+async function enter4(){
+  if(!tKey){try{const raw=crypto.getRandomValues(new Uint8Array(10));
+      tKey=await crypto.subtle.importKey('raw',raw,{name:'HMAC',hash:'SHA-1'},false,['sign']);
+      $('#totpSecret').textContent=b32(raw).match(/.{4}/g).join(' ')}
+    catch(e){$('#totpMsg').innerHTML=B('Your browser can’t run this demo.','متصفحك لا يدعم هذه التجربة.');return}}
+  tick();clearInterval(tTimer);tTimer=setInterval(()=>{if(!visible('totp')){clearInterval(tTimer);return}tick()},500)}
+function bindTotp(){$('#totpForm').onsubmit=async e=>{e.preventDefault();if(!tKey)return;
+  const v=$('#totpIn').value.replace(/\s/g,''),m=$('#totpMsg');
+  const ok=(await Promise.all([-1,0,1].map(totp))).includes(v);
+  if(ok){m.style.color='var(--good)';m.innerHTML=B('Accepted. Signing in now needs both something you know and something you have.','تم قبول الرمز. أصبح الدخول يتطلب شيئًا تعرفه (كلمة المرور) وشيئًا تملكه (هاتفك).');S.done.g4=true;refresh();renderSide()}
+  else{m.style.color='var(--bad)';m.innerHTML=B('That code is wrong or has expired. Check the current code in the app and try again.','الرمز غير صحيح أو انتهت مدته. راجع الرمز الحالي في التطبيق وحاول مرة أخرى.')}}}
+
+/* ---------- 5 link checker + quiz ---------- */
+const BRANDS=['paypal','google','apple','microsoft','amazon','facebook','instagram','whatsapp','netflix','absher','alrajhi','binance','telegram','dropbox','linkedin','twitter'];
+const SHORT=['bit.ly','tinyurl.com','t.co','goo.gl','is.gd','cutt.ly','rb.gy','ow.ly','shorturl.at','t.ly'];
+const TLDS=['zip','mov','top','xyz','click','support','work','country','gq','tk','ml','cf','ga','icu','rest','cam'];
+const KW=['login','verify','secure','update','account','wallet','confirm','signin','auth','bank'];
+function regDomain(h){const l=h.split('.');if(l.length<=2)return h;const sld=['co','com','org','net','gov','edu','ac'].includes(l[l.length-2])&&l[l.length-1].length===2;return l.slice(sld?-3:-2).join('.')}
+function analyzeUrl(raw){
+  let r=raw.trim();if(!r)return null;
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(r))r='https://'+r;
+  let u;try{u=new URL(r)}catch(e){return {err:true}}
+  const host=u.hostname.toLowerCase(),reg=regDomain(host),flags=[];let severe=0;
+  const F=(sev,p)=>{flags.push([sev,p]);if(sev==='bad')severe++};
+  if(u.protocol==='http:')F('mid',['The connection isn’t encrypted (http). Trustworthy sites use https.','الاتصال غير مشفّر (http). المواقع الموثوقة تستخدم https.']);
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)||host.startsWith('['))F('bad',['The link points to a numeric IP address instead of a site name, which is common in scams.','يشير الرابط إلى عنوان IP رقمي بدل اسم موقع، وهذا شائع في الاحتيال.']);
+  if(u.username)F('bad',['Contains “@” before the host. Everything before it is ignored, and the real destination is what follows.','يحتوي على «@» قبل اسم الموقع. كل ما قبلها يُتجاهل، والوجهة الحقيقية هي ما يليها.']);
+  if(host.includes('xn--'))F('bad',['The domain uses look-alike characters from another alphabet to imitate a known site.','يستخدم النطاق أحرفًا مشابهة من أبجدية أخرى لانتحال موقع معروف.']);
+  const sub=host.split('.').length-reg.split('.').length;if(sub>=3)F('mid',['Many subdomains ('+sub+'). A familiar name is placed first to mislead you.','نطاقات فرعية كثيرة ('+sub+'). يوضع اسم مألوف في البداية لتضليلك.']);
+  const regLabel=reg.split('.')[0],norm=host.replace(/rn/g,'m').replace(/0/g,'o').replace(/1/g,'l').replace(/vv/g,'w');
+  const hit=BRANDS.find(b=>(host.includes(b)||norm.includes(b))&&regLabel!==b);
+  if(hit)F('bad',['Mentions a well-known brand ('+esc(hit)+') but this isn’t its real website. The actual domain is '+esc(reg)+'.','يذكر علامة معروفة ('+esc(hit)+') لكنه ليس موقعها الحقيقي. النطاق الفعلي هو '+esc(reg)+'.']);
+  if(SHORT.includes(host))F('mid',['A shortened link hides the real destination. Open it only if you trust who sent it.','الرابط المختصر يخفي الوجهة الحقيقية. لا تفتحه إلا إذا وثقت بمن أرسله.']);
+  const tld=host.split('.').pop();if(TLDS.includes(tld))F('mid',['The .'+esc(tld)+' ending is common in scam campaigns. This alone isn’t proof.','الامتداد .'+esc(tld)+' شائع في حملات الاحتيال، لكنه وحده ليس دليلًا.']);
+  if(KW.some(k=>host.includes(k))&&!hit)F('mid',['The domain contains words like “verify” or “update”. Real sites rarely put these in their domain name.','يحتوي النطاق على كلمات مثل «verify» أو «update». نادرًا ما تضعها المواقع الحقيقية في اسم نطاقها.']);
+  if((reg.match(/-/g)||[]).length>=3)F('mid',['Many hyphens in the domain name.','شرطات كثيرة في اسم النطاق.']);
+  if(r.length>100)F('mid',['A very long link, often used to hide where it leads.','رابط طويل جدًا، يُستخدم غالبًا لإخفاء وجهته.']);
+  return {host,reg,flags,severe}}
+function showUrl(raw){
+  const el=$('#urlRes'),r=analyzeUrl(raw);if(!r){el.hidden=true;return}
+  el.hidden=false;
+  if(r.err){el.className='verdict warn';el.innerHTML=B('Couldn’t read this link. Paste the full address.','تعذّرت قراءة هذا الرابط. الصق العنوان كاملًا.');return}
+  S.urlTried=true;refresh();renderSide();
+  const n=r.flags.length,cls=r.severe>0||n>=3?'bad':n>0?'warn':'good',
+    head=cls==='bad'?['Very suspicious. Don’t open it.','مشبوه جدًا. لا تفتحه.']:cls==='warn'?['A few warning signs. Be careful.','توجد بعض علامات التحذير. كن حذرًا.']:['No obvious warning signs.','لا توجد علامات تحذير واضحة.'];
+  const h=r.host,i=h.lastIndexOf(r.reg),hl=i>=0?esc(h.slice(0,i))+'<mark>'+esc(r.reg)+'</mark>'+esc(h.slice(i+r.reg.length)):esc(h);
+  el.className='verdict '+cls;
+  el.innerHTML='<b>'+BP(head)+'</b><div class="lbl" style="margin-top:.7rem"><span>'+B('The real domain is the highlighted part:','النطاق الحقيقي هو الجزء المظلّل:')+'</span></div><div class="hostline">'+hl+'</div>'
+   +(n?'<ul class="checks">'+r.flags.map(([s,p])=>'<li class="'+(s==='bad'?'no':'mid')+'"><b>'+(s==='bad'?'✕':'!')+'</b><span>'+BP(p)+'</span></li>').join('')+'</ul>':'')
+   +'<p style="margin-top:.9rem;font-size:.875rem;color:var(--muted)">'+B('No warning signs doesn’t prove a site is safe. This tool only reads the link’s structure and never visits the site.','عدم وجود علامات تحذير لا يثبت أن الموقع آمن. تقرأ الأداة بنية الرابط فقط ولا تزور الموقع.')+'</p>'}
+const QZ=[
+{f:['Text message from a short number','رسالة نصية من رقم قصير'],m:['Alert: your bank card has been suspended. Update your details within 2 hours at bank-secure-update.top/ver or it will be closed for good.','تنبيه: تم إيقاف بطاقتك البنكية. حدّث بياناتك خلال ساعتين عبر bank-secure-update.top/ver وإلا ستُغلق نهائيًا.'],a:'p',w:['It creates urgency, threatens you, and links to a domain unrelated to your bank. Banks don’t ask you to update details through a link in a text message.','تصنع استعجالًا وتهدّدك، وتوجّهك إلى نطاق لا علاقة له ببنكك. البنوك لا تطلب منك تحديث بياناتك عبر رابط في رسالة نصية.']},
+{f:['Message from an account service','رسالة من خدمة حسابك'],m:['You just asked to sign in to your account. Your verification code is 482913. We will never ask for it by phone.','طلبتَ للتو تسجيل الدخول إلى حسابك. رمز التحقق: 482913. لن نطلبه منك هاتفيًا أبدًا.'],a:'s',w:['Legitimate, if you were the one signing in. There is no link and no pressure. If you didn’t ask for it, someone is trying your password, so change it right away.','سليمة، إذا كنت أنت من يسجّل الدخول. لا يوجد رابط ولا ضغط. أما إذا لم تطلبه، فهذا يعني أن أحدًا يجرّب كلمة مرورك، فغيّرها فورًا.']},
+{f:['A new number saying it’s your friend','رقم جديد يقول إنه صديقك'],m:['Urgent! I’m stuck at the airport and lost my wallet. Please send me 500 now, I’ll pay you back tomorrow. Don’t call, my phone is dying.','عاجل! أنا عالق في المطار وضاعت محفظتي. أرجوك حوّل لي 500 الآن وسأردّها لك غدًا. لا تتصل، هاتفي على وشك أن ينطفئ.'],a:'p',w:['“Don’t call” is the giveaway, because scammers avoid being heard. Call your friend on the number you already have before sending anything.','عبارة «لا تتصل» هي الدليل، فالمحتال يتجنب أن يُسمع صوته. اتصل بصديقك على رقمه المعروف لديك قبل أن تحوّل أي مبلغ.']},
+{f:['Security notification','إشعار أمني'],m:['We noticed a new sign-in from a Windows device. If this wasn’t you, open the app directly on your phone and review your security settings. This message contains no links.','لاحظنا تسجيل دخول جديدًا من جهاز Windows. إذا لم تكن أنت، فافتح التطبيق مباشرة على هاتفك وراجع إعدادات الأمان. لا تحتوي هذه الرسالة على أي روابط.'],a:'s',w:['A legitimate pattern. There is no link or pressure, and it tells you to open the app yourself. That is the habit to build.','نمط سليم. لا يوجد رابط ولا ضغط، وتُطلب منك زيارة التطبيق بنفسك. هذه هي العادة التي ينبغي أن تتبناها.']},
+{f:['Email from “Sales”','بريد من «قسم المبيعات»'],m:['Attached: invoice_2026.pdf.exe. Open it to confirm your order before today’s deadline.','مرفق: invoice_2026.pdf.exe. افتحه لتأكيد طلبك قبل انتهاء المهلة اليوم.'],a:'p',w:['The real file type is .exe, a program disguised as a PDF. Never open an attachment you weren’t expecting.','نوع الملف الحقيقي هو .exe، أي برنامج متنكر في هيئة ملف PDF. لا تفتح أبدًا مرفقًا لم تكن تتوقعه.']}];
+function renderQuiz(){
+  $('#quiz').innerHTML=QZ.map((q,i)=>{const a=S.ans[i],done=a!==undefined,ok=done&&a===q.a;
+    return '<div class="q"><div><div class="from">'+BP(q.f)+'</div><blockquote>'+BP(q.m)+'</blockquote></div>'
+    +(done?'<div class="res '+(ok?'good':'bad')+'"><b>'+(ok?B('Correct.','إجابة صحيحة.','s'):B('Not quite.','ليست صحيحة.','s'))+'</b> '+BP(q.w)+'</div>'
+      :'<div class="btns"><button class="btn" data-q="'+i+'" data-a="p">'+B('Scam','احتيال','s')+'</button><button class="btn" data-q="'+i+'" data-a="s">'+B('Legitimate','سليمة','s')+'</button></div>')+'</div>'}).join('');
+  const n=Object.keys(S.ans).length,c=quizCorrect(),sc=$('#quizScore');
+  sc.hidden=n<QZ.length;
+  if(n>=QZ.length)sc.innerHTML='<b>'+B('Your score:','نتيجتك:','s')+'</b> '+B(c+' of '+QZ.length+'. '+(c===QZ.length?'Your eye is trained.':'Re-read the explanations and check the link, the urgency and any request for money first.'),c+' من '+QZ.length+'. '+(c===QZ.length?'عينك مدرَّبة.':'أعد قراءة التفسيرات، وابدأ دائمًا بفحص الرابط والاستعجال وأي طلب مالي.'))}
+function bindLink(){
+  $('#urlForm').onsubmit=e=>{e.preventDefault();showUrl($('#urlIn').value)};
+  $('#urlSamples').innerHTML=['https://paypal.com.account-verify.xyz/login','http://192.168.4.7/bank','https://accounts.google.com/signin','https://xn--pple-43d.com','https://bit.ly/3xYz','https://www.example.co.uk/account'].map(s=>'<button type="button" class="chip ltr">'+s+'</button>').join('');
+  $('#urlSamples').onclick=e=>{const b=e.target.closest('.chip');if(b){$('#urlIn').value=b.textContent;showUrl(b.textContent)}};
+  $('#quiz').onclick=e=>{const b=e.target.closest('[data-q]');if(b){S.ans[b.dataset.q]=b.dataset.a;renderQuiz();refresh();renderSide()}};
+  renderQuiz()}
+
+/* ---------- 6,7 checklists ---------- */
+function renderCl(id,items,arr,pg,pt){
+  $('#'+id).innerHTML=items.map((it,i)=>'<li class="'+(arr.includes(i)?'on':'')+'"><label><input type="checkbox" data-i="'+i+'"'+(arr.includes(i)?' checked':'')+'><span>'+BP(it.t)+'</span></label><details><summary>'+B('How to do it','كيف أفعل ذلك؟','s')+'</summary><p>'+BP(it.d)+'</p></details></li>').join('');
+  const p=arr.length/items.length;$('#'+pg).className=p>=1?'good':p>=.5?'warn':'';$('#'+pg).style.width=Math.round(p*100)+'%';
+  $('#'+pt).innerHTML=B(arr.length+' of '+items.length,arr.length+' من '+items.length,'s')}
+function bindCl(id,items,arr,pg,pt){
+  $('#'+id).onchange=e=>{const i=+e.target.dataset.i;if(isNaN(i))return;const k=arr.indexOf(i);if(e.target.checked&&k<0)arr.push(i);if(!e.target.checked&&k>=0)arr.splice(k,1);renderCl(id,items,arr,pg,pt);refresh();renderSide()};
+  renderCl(id,items,arr,pg,pt)}
+
+/* ---------- 8 summary ---------- */
+function renderFinal(){
+  let score=0;for(let i=1;i<=7;i++)score+=W[i]*frac(i);score=Math.round(score);
+  const C=2*Math.PI*52;
+  $('#gauge').innerHTML='<circle cx="60" cy="60" r="52" fill="none" stroke="var(--surface2)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(C*score/100)+' '+C+'" transform="rotate(-90 60 60)"/><text x="60" y="67" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="500" font-size="30" fill="var(--ink)">'+score+'</text>';
+  const L=score>=95?[['Excellent','ممتازة'],['No obvious gaps. Review again every six months.','لا توجد ثغرات واضحة. راجع هذه الصفحة مرة كل ستة أشهر.']]:score>=75?[['Strong protection','حماية قوية'],['You’re ahead of most people. One or two items are still open.','أنت متقدم على معظم الناس، وبقي بند أو بندان.']]:score>=50?[['Good protection','حماية جيدة'],['Your basics are solid. Finish the items below to close the remaining gaps.','أساسياتك سليمة. أنجز البنود أدناه لسد الثغرات المتبقية.']]:score>=25?[['Getting there','في الطريق الصحيح'],['You’ve made a start, but important gaps remain. Work through the steps in order.','بدأت جيدًا، لكن لا تزال هناك ثغرات مهمة. أكمل الخطوات بالترتيب.']]:[['Just getting started','في البداية'],['Begin with step 1. It takes about two minutes.','ابدأ بالخطوة 1، فهي تستغرق نحو دقيقتين.']];
+  $('#lvl').innerHTML=B(L[0][0],L[0][1]);$('#lvlTxt').innerHTML=BP(L[1]);
+  $('#brk').innerHTML=[1,2,3,4,5,6,7].map(i=>{const f=frac(i),p=Math.round(W[i]*f),ok=f>=.999;
+    return '<li><span>'+BP(TITLES[i])+(ok?' '+pill('good','Done','تم'):'')+'</span><span class="pts">'+p+'/'+W[i]+'</span><button data-go="'+i+'">'+(ok?B('Review','مراجعة','s'):B('Finish','إكمال','s'))+'</button></li>'}).join('')}
+let armed=false;
+function bindFinal(){$('#reset').onclick=e=>{const b=e.currentTarget;
+  if(!armed){armed=true;b.classList.add('danger');b.innerHTML=B('Confirm reset','تأكيد إعادة الضبط','s');setTimeout(()=>{armed=false;b.classList.remove('danger');b.innerHTML=B('Reset my progress','إعادة ضبط تقدّمي','s')},4000)}
+  else{armed=false;resetProgress();b.classList.remove('danger');b.innerHTML=B('Reset my progress','إعادة ضبط تقدّمي','s');nav('journey',1)}}}
+function resetProgress(){
+  S.done={};S.c6.length=0;S.c7.length=0;S.ans={};S.urlTried=false;S.shared=Object.fromEntries(ACC.map(a=>[a[0],a[0]!=='bank']));fallen=null;
+  $('#pwIn').value='';$('#anRes').hidden=true;$('#urlIn').value='';$('#urlRes').hidden=true;$('#breachMsg').hidden=true;$('#totpIn').value='';$('#totpMsg').textContent='';
+  renderCl('cl6',CL6,S.c6,'pg6','pg6t');renderCl('cl7',CL7,S.c7,'pg7','pg7t');renderQuiz();gen();save()}
+
+/* ---------- boot ---------- */
+biStatic();initTools();build();
+bindGate();bindGen();bindCheck();bindReuse();bindTotp();bindLink();
+bindCl('cl6',CL6,S.c6,'pg6','pg6t');bindCl('cl7',CL7,S.c7,'pg7','pg7t');bindFinal();
+fromHash();
+})();
+</script>
+</body>
+</html>
