@@ -4,7 +4,7 @@ A free, bilingual (English + Arabic) cybersecurity awareness site that walks you
 
 موقع توعوي مجاني بالعربية والإنجليزية يرشدك لتأمين حساباتك في 7 خطوات.
 
-**Try it | جرّبه:** https://amdgmd.github.io/Hisnak/
+**Try it | جرّبه:** https://hisnak.ahmedtech.site/
 
 ## Steps | الخطوات
 
