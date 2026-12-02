@@ -4,6 +4,8 @@ A free, bilingual (English + Arabic) cybersecurity awareness site that walks you
 
 موقع توعوي مجاني بالعربية والإنجليزية يرشدك لتأمين حساباتك في 7 خطوات.
 
+**Try it | جرّبه:** https://amdgmd.github.io/Hisnak/
+
 ## Steps | الخطوات
 
 1. Create a strong password | أنشئ كلمة مرور قوية
@@ -30,14 +32,7 @@ Everything runs in your browser. There is no server, no account and no tracking.
 
 كل شيء يعمل داخل متصفحك. لا يوجد خادم ولا حسابات ولا تتبّع، ويُحفظ تقدّمك في متصفحك فقط.
 
-## Run it | التشغيل
-
-It is a single file. Open `index.html` in any browser.
-
-الموقع ملف واحد. افتح `index.html` في أي متصفح.
-
 ---
-
 For awareness only. Follow your account provider’s official guidance.
 
 للتوعية فقط. اتبع الإرشادات الرسمية لمزوّد حسابك.
